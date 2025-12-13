@@ -2,7 +2,7 @@ Twoim zadaniem jest wdrożenie endpointa interfejsu API REST w oparciu o podany 
 
 Najpierw dokładnie przejrzyj dostarczony plan wdrożenia:
 
-<implementation_plan> @.ai/api-plan.md <- Szczegółowy plan endpointów, walidacji i kodów błędów </implementation_plan>
+<implementation_plan> @.ai/api-plan.md, @.ai/plan-implementacji-endpointa-rest-api.md <- Szczegółowy plan endpointów, walidacji i kodów błędów </implementation_plan>
 
 <database_schema> @.ai/db-plan.md <- Schemat bazy danych, relacje i typy danych </database_schema>
 
