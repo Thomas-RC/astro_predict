@@ -35,4 +35,55 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Google OAuth (Socialite)
+    |--------------------------------------------------------------------------
+    */
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI')
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | ML Service (Rust/Axum)
+    |--------------------------------------------------------------------------
+    |
+    | Konfiguracja mikroserwisu ML odpowiedzialnego za predykcje.
+    |
+    */
+    'ml' => [
+        'url' => env('ML_SERVICE_URL', 'http://ml:3000'),
+        'timeout' => env('ML_SERVICE_TIMEOUT', 5000)
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Google Vertex AI (Gemini)
+    |--------------------------------------------------------------------------
+    |
+    | Konfiguracja integracji z Vertex AI do interpretacji snów.
+    |
+    */
+    'vertex_ai' => [
+        'project_id' => env('GOOGLE_CLOUD_PROJECT'),
+        'location' => env('VERTEX_AI_LOCATION', 'us-central1'),
+        'model' => env('VERTEX_AI_MODEL', 'gemini-1.5-flash'),
+        'credentials_path' => env('GOOGLE_APPLICATION_CREDENTIALS')
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Internal API (Cron Jobs)
+    |--------------------------------------------------------------------------
+    |
+    | Secret do autoryzacji wewnętrznych endpointów.
+    |
+    */
+    'internal' => [
+        'secret' => env('INTERNAL_API_SECRET')
+    ],
+
 ];
