@@ -60,10 +60,18 @@ services:
       dockerfile: Dockerfile
     ports:
       - "3000:3000"
+    volumes:
+      - ./ml-service:/data:ro
+      - ml-model:/app/model
     environment:
       - RUST_LOG=info
       - HOST=0.0.0.0
       - PORT=3000
+      - MODEL_PATH=/app/model/model.safetensors
+      - DATABASE_URL=mysql://lottery:secret@db:3306/lottery
+    depends_on:
+      db:
+        condition: service_healthy
     networks:
       - lottery-network
 
@@ -73,3 +81,4 @@ networks:
 
 volumes:
   db-data:
+  ml-model:

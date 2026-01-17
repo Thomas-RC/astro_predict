@@ -1,5 +1,6 @@
 use candle_core::{DType, Device, Tensor};
 use candle_nn::{Linear, Module, VarBuilder, VarMap};
+use std::path::Path;
 
 use crate::AppError;
 
@@ -24,8 +25,7 @@ pub struct OracleBrain {
 }
 
 impl OracleBrain {
-    /// Create a new model with random weights (for demo purposes)
-    /// In production, weights would be loaded from a trained model file
+    /// Create a new model with random weights (for demo/fallback)
     pub fn new(device: &Device) -> Result<Self, candle_core::Error> {
         let varmap = VarMap::new();
         let vb = VarBuilder::from_varmap(&varmap, DType::F32, device);
@@ -34,6 +34,29 @@ impl OracleBrain {
         let layer2 = candle_nn::linear(HIDDEN_SIZE, OUTPUT_SIZE, vb.pp("layer2"))?;
 
         Ok(Self { layer1, layer2 })
+    }
+
+    /// Load model from a safetensors file
+    pub fn load<P: AsRef<Path>>(path: P, device: &Device) -> Result<Self, candle_core::Error> {
+        let mut varmap = VarMap::new();
+        varmap.load(path)?;
+        let vb = VarBuilder::from_varmap(&varmap, DType::F32, device);
+
+        let layer1 = candle_nn::linear(INPUT_SIZE, HIDDEN_SIZE, vb.pp("layer1"))?;
+        let layer2 = candle_nn::linear(HIDDEN_SIZE, OUTPUT_SIZE, vb.pp("layer2"))?;
+
+        Ok(Self { layer1, layer2 })
+    }
+
+    /// Load model from file if exists, otherwise create with random weights
+    pub fn load_or_new<P: AsRef<Path>>(path: P, device: &Device) -> Result<Self, candle_core::Error> {
+        if path.as_ref().exists() {
+            tracing::info!("Loading trained model from {:?}", path.as_ref());
+            Self::load(path, device)
+        } else {
+            tracing::warn!("Model file not found, using random weights (demo mode)");
+            Self::new(device)
+        }
     }
 
     /// Forward pass through the network
@@ -80,14 +103,14 @@ fn encode_features(
     Ok(features)
 }
 
-/// Run prediction using the MLP model
-pub fn predict(
+/// Run prediction using a pre-loaded model
+pub fn predict_with_model(
+    model: &OracleBrain,
     prev_draw: &[u8],
     day_of_week: u8,
     week_of_year: u8,
     time_slot: &str,
 ) -> Result<Vec<f32>, AppError> {
-    // Use CPU device (no GPU required)
     let device = Device::Cpu;
 
     // Encode features
@@ -96,10 +119,6 @@ pub fn predict(
     // Create input tensor
     let input = Tensor::from_vec(features, (1, INPUT_SIZE), &device)
         .map_err(|e| AppError::Model(format!("Failed to create input tensor: {}", e)))?;
-
-    // Create model (in production, load from file)
-    let model = OracleBrain::new(&device)
-        .map_err(|e| AppError::Model(format!("Failed to create model: {}", e)))?;
 
     // Run inference
     let output = model
@@ -114,6 +133,20 @@ pub fn predict(
         .map_err(|e| AppError::Model(format!("Failed to convert output: {}", e)))?;
 
     Ok(scores)
+}
+
+/// Run prediction (creates new model each time - for backwards compatibility)
+#[deprecated(note = "Use predict_with_model with a pre-loaded model instead")]
+pub fn predict(
+    prev_draw: &[u8],
+    day_of_week: u8,
+    week_of_year: u8,
+    time_slot: &str,
+) -> Result<Vec<f32>, AppError> {
+    let device = Device::Cpu;
+    let model = OracleBrain::new(&device)
+        .map_err(|e| AppError::Model(format!("Failed to create model: {}", e)))?;
+    predict_with_model(&model, prev_draw, day_of_week, week_of_year, time_slot)
 }
 
 #[cfg(test)]

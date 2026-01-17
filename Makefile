@@ -1,4 +1,5 @@
-.PHONY: help install up down build logs shell migrate fresh test lint dev landing npm-install cache-clear
+.PHONY: help install up down build logs shell migrate fresh test lint dev landing npm-install cache-clear \
+        ml-build ml-train ml-train-db ml-train-gpu ml-download-data ml-shell ml-logs
 
 # Default target
 help:
@@ -16,6 +17,15 @@ help:
 	@echo "  make test       - Run tests"
 	@echo "  make lint       - Run code linting"
 	@echo "  make cache-clear - Clear all Laravel caches"
+	@echo ""
+	@echo "ML commands:"
+	@echo "  make ml-build       - Rebuild ML service container"
+	@echo "  make ml-download-data - Download historical lottery data"
+	@echo "  make ml-train       - Train model from file (CPU)"
+	@echo "  make ml-train-db    - Train model from database (CPU, recommended)"
+	@echo "  make ml-train-gpu   - Train model (GPU, requires NVIDIA Docker)"
+	@echo "  make ml-shell       - Open shell in ML container"
+	@echo "  make ml-logs        - Show ML service logs"
 	@echo ""
 	@echo "Development commands (local):"
 	@echo "  make npm-install - Install Node.js dependencies"
@@ -81,3 +91,54 @@ cache-clear:
 	docker compose exec php php artisan route:clear
 	docker compose exec php php artisan view:clear
 	@echo "Cache cleared successfully!"
+
+# ============================================================
+# ML Service commands
+# ============================================================
+
+# Rebuild ML service
+ml-build:
+	docker compose build --no-cache ml
+
+# Download historical lottery data
+ml-download-data:
+	@echo "Downloading lottery data from mbnet.com.pl..."
+	curl -o ml-service/ml.txt http://mbnet.com.pl/ml.txt
+	@echo "Data saved to ml-service/ml.txt"
+	@wc -l ml-service/ml.txt
+
+# Train model from file (CPU)
+ml-train:
+	@echo "Training OracleBrain model from file (CPU)..."
+	docker compose run --rm -v $(PWD)/ml-service:/data ml ./train \
+		--data /data/ml.txt \
+		--output /app/model/model.safetensors \
+		--epochs 100
+	@echo "Training complete!"
+
+# Train model from database (CPU) - recommended
+ml-train-db:
+	@echo "Training OracleBrain model from database (CPU)..."
+	docker compose run --rm ml ./train \
+		--db "mysql://lottery:secret@db:3306/lottery" \
+		--output /app/model/model.safetensors \
+		--epochs 100
+	@echo "Training complete!"
+
+# Train model using GPU (requires nvidia-docker)
+ml-train-gpu:
+	@echo "Training OracleBrain model (GPU)..."
+	docker compose run --rm --gpus all -v $(PWD)/ml-service:/data ml ./train \
+		--gpu \
+		--data /data/ml.txt \
+		--output /app/model/model.safetensors \
+		--epochs 100
+	@echo "Training complete!"
+
+# Shell into ML container
+ml-shell:
+	docker compose exec ml bash
+
+# Show ML service logs
+ml-logs:
+	docker compose logs -f ml

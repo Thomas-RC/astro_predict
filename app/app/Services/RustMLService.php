@@ -56,7 +56,7 @@ class RustMLService
 
                 $response = Http::timeout($this->timeout / 1000)
                     ->connectTimeout(2)
-                    ->post("{$this->baseUrl}/predict", $payload);
+                    ->post("{$this->baseUrl}/predict/smart", $payload);
 
                 if ($response->successful()) {
                     return MLPredictionResult::fromResponse($response->json());

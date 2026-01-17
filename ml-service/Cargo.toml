@@ -15,6 +15,15 @@ tower-http = { version = "0.5", features = ["cors", "trace"] }
 # ML
 candle-core = "0.8"
 candle-nn = "0.8"
+safetensors = "0.4"
+
+# Training
+rand = "0.8"
+indicatif = "0.17"
+
+# Database
+sqlx = { version = "0.8", features = ["runtime-tokio", "mysql", "chrono"], optional = true }
+chrono = { version = "0.4", features = ["serde"] }
 
 # Serialization
 serde = { version = "1", features = ["derive"] }
@@ -27,6 +36,19 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 # Utils
 anyhow = "1"
 thiserror = "1"
+
+[features]
+default = []
+cuda = ["candle-core/cuda", "candle-nn/cuda"]
+database = ["sqlx"]
+
+[[bin]]
+name = "ml-service"
+path = "src/main.rs"
+
+[[bin]]
+name = "train"
+path = "src/bin/train.rs"
 
 [profile.release]
 opt-level = 3

@@ -11,17 +11,17 @@ readonly class MLPredictionResult
 {
     /**
      * @param array<int, float> $scores Tablica 80 floatów (prawdopodobieństwa dla liczb 1-80)
-     * @param int $inferenceTimeMs Czas inferencji w milisekundach
+     * @param float $inferenceTimeMs Czas inferencji w milisekundach
      */
     public function __construct(
         public array $scores,
-        public int $inferenceTimeMs,
+        public float $inferenceTimeMs,
     ) {}
 
     /**
      * Tworzy instancję z odpowiedzi JSON serwisu ML.
      *
-     * @param array{scores: array<int, float>, inference_time_ms: int} $response
+     * @param array{scores: array<int, float>, inference_time_ms: float} $response
      */
     public static function fromResponse(array $response): self
     {

@@ -43,10 +43,36 @@ class PredictionOrchestrator
 
     public function __construct(
         private readonly RustMLService $mlService,
-        private readonly VertexAIService $vertexAI,
         private readonly StatsEngine $statsEngine,
         private readonly NumerologyService $numerologyService,
     ) {}
+
+    /**
+     * Tworzy instancję VertexAIService dla użytkownika (jeśli skonfigurowany).
+     */
+    private function createVertexAIServiceForUser(User $user): ?VertexAIService
+    {
+        $config = $user->vertexAiConfig;
+
+        if (! $config || ! $config->enabled || empty($config->service_account_key_encrypted)) {
+            return null;
+        }
+
+        try {
+            return new VertexAIService(
+                projectId: $config->project_id,
+                location: $config->region,
+                model: $config->model_id ?? 'gemini-2.0-flash',
+            );
+        } catch (\Exception $e) {
+            Log::warning('Failed to create VertexAIService for user', [
+                'user_id' => $user->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return null;
+        }
+    }
 
     /**
      * Generuje pełną sesję predykcji z kuponami.
@@ -90,7 +116,7 @@ class PredictionOrchestrator
             );
 
             // Generuj kupony dla każdej strategii
-            $aiAvailable = $this->generateCoreCoupons($session, $mlResult, $dreamText, $allocation['core']);
+            $aiAvailable = $this->generateCoreCoupons($user, $session, $mlResult, $dreamText, $allocation['core']);
             $this->generateShadowCoupons($session, $allocation['shadow'], $targetDate, $targetSlot);
             $this->generateAstroCoupons($session, $user, $allocation['astro'], $targetDate, $targetSlot);
 
@@ -157,6 +183,7 @@ class PredictionOrchestrator
      * @return bool Czy AI było dostępne
      */
     private function generateCoreCoupons(
+        User $user,
         PredictionSession $session,
         MLPredictionResult $mlResult,
         ?string $dreamText,
@@ -166,10 +193,12 @@ class PredictionOrchestrator
         $aiAvailable = true;
         $explanation = 'Wybrano na podstawie analizy ML.';
 
-        // Jeśli jest sen, spróbuj interpretacji AI
-        if ($dreamText !== null && $session->prompt_hash !== null) {
+        // Jeśli jest sen, spróbuj interpretacji AI (per-user config)
+        $vertexAI = $this->createVertexAIServiceForUser($user);
+
+        if ($dreamText !== null && $session->prompt_hash !== null && $vertexAI !== null) {
             try {
-                $interpretation = $this->vertexAI->interpretDream(
+                $interpretation = $vertexAI->interpretDream(
                     $dreamText,
                     $topNumbers,
                     $session->prompt_hash

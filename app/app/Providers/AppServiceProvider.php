@@ -8,7 +8,6 @@ use App\Services\NumerologyService;
 use App\Services\PredictionOrchestrator;
 use App\Services\RustMLService;
 use App\Services\StatsEngine;
-use App\Services\VertexAIService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -29,14 +28,8 @@ class AppServiceProvider extends ServiceProvider
             );
         });
 
-        // Rejestracja VertexAIService
-        $this->app->singleton(VertexAIService::class, function ($app) {
-            return new VertexAIService(
-                projectId: config('services.vertex_ai.project_id', ''),
-                location: config('services.vertex_ai.location', 'us-central1'),
-                model: config('services.vertex_ai.model', 'gemini-1.5-flash'),
-            );
-        });
+        // VertexAIService - konfiguracja per-user z bazy danych (VertexAiConfig)
+        // Nie rejestrujemy jako singleton - serwis tworzony dynamicznie w PredictionOrchestrator
 
         // Rejestracja StatsEngine
         $this->app->singleton(StatsEngine::class);
@@ -48,7 +41,6 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(PredictionOrchestrator::class, function ($app) {
             return new PredictionOrchestrator(
                 mlService: $app->make(RustMLService::class),
-                vertexAI: $app->make(VertexAIService::class),
                 statsEngine: $app->make(StatsEngine::class),
                 numerologyService: $app->make(NumerologyService::class),
             );
