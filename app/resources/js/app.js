@@ -7,6 +7,9 @@ import persist from '@alpinejs/persist';
 import onboardingForm from './components/onboardingForm';
 import './components/sessionGenerator';
 import './components/basketScroller';
+import './components/sessionHistory';
+import './components/sessionDetail';
+import './components/profileEditor';
 
 // Import stores
 import './stores/toasts';

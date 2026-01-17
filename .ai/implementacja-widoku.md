@@ -1,6 +1,6 @@
 Twoim zadaniem jest zaimplementowanie hybrydowego widoku (Laravel Blade + Alpine.js) w oparciu o dostarczony plan. Twoim celem jest stworzenie kodu, który jest zgodny z architekturą "Islands of Interactivity", wykorzystuje Tailwind CSS (Mobile-First) i poprawnie komunikuje się z API.
 
-Najpierw przejrzyj zatwierdzony plan implementacji: <implementation_plan> .ai/dashboard-generator-implementation-plan.md </implementation_plan>
+Najpierw przejrzyj zatwierdzony plan implementacji: <implementation_plan> .ai/profile-implementation-plan.md </implementation_plan>
 
 Przejrzyj standardy architektury UI i komponentów: <ui_architecture> @.ai/ui-plan.md </ui_architecture>
 

@@ -29,9 +29,6 @@ use Illuminate\Http\Response;
  */
 class PredictionSessionController extends Controller
 {
-    public function __construct(
-        private readonly PredictionOrchestrator $orchestrator,
-    ) {}
 
     /**
      * Pobiera listę sesji predykcji użytkownika.
@@ -59,12 +56,12 @@ class PredictionSessionController extends Controller
      *
      * @throws MLServiceUnavailableException
      */
-    public function store(StorePredictionRequest $request): JsonResponse
+    public function store(StorePredictionRequest $request, PredictionOrchestrator $orchestrator): JsonResponse
     {
         $validated = $request->validated();
 
         try {
-            $session = $this->orchestrator->generatePrediction(
+            $session = $orchestrator->generatePrediction(
                 user: $request->user(),
                 dreamText: $validated['dream_text'] ?? null,
                 budget: (float) $validated['budget'],

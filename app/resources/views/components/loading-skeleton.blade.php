@@ -64,4 +64,37 @@
         </div>
         <span class="sr-only">Ładowanie elementu listy...</span>
     </div>
+
+@elseif($type === 'session-card')
+    {{-- Skeleton for session history card --}}
+    <div class="bg-white rounded-xl shadow-md p-5 md:p-6 animate-pulse" role="status" aria-label="Ładowanie sesji...">
+        {{-- Header: Date & Status Badge --}}
+        <div class="flex items-start justify-between mb-4">
+            <div>
+                <div class="h-3 bg-gray-200 rounded w-20 mb-2"></div>
+                <div class="h-6 bg-gray-300 rounded w-24"></div>
+            </div>
+            <div class="h-6 bg-gray-200 rounded-full w-20"></div>
+        </div>
+
+        {{-- Stats --}}
+        <div class="space-y-2 mb-5">
+            <div class="flex items-center">
+                <div class="w-4 h-4 bg-gray-200 rounded mr-2"></div>
+                <div class="h-4 bg-gray-200 rounded w-28"></div>
+            </div>
+            <div class="flex items-center">
+                <div class="w-4 h-4 bg-gray-200 rounded mr-2"></div>
+                <div class="h-4 bg-gray-200 rounded w-36"></div>
+            </div>
+        </div>
+
+        {{-- Actions --}}
+        <div class="flex items-center gap-2">
+            <div class="flex-1 h-10 bg-gray-300 rounded-lg"></div>
+            <div class="w-10 h-10 bg-gray-200 rounded-lg"></div>
+        </div>
+
+        <span class="sr-only">Ładowanie sesji...</span>
+    </div>
 @endif

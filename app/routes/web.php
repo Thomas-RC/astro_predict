@@ -1,10 +1,13 @@
 <?php
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HistoryController;
+use App\Http\Controllers\ProfileController;
 
 Route::get('/', [WelcomeController::class, 'index'])
     ->name('home')
@@ -30,6 +33,26 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard')
         ->middleware('verified.birthdate');
+
+    // History - list of prediction sessions (no birth_date required)
+    Route::get('/history', [HistoryController::class, 'index'])
+        ->name('history.index');
+
+    // History - show single session details
+    Route::get('/history/{session}', [HistoryController::class, 'show'])
+        ->name('history.show');
+
+    // Profile - user profile management
+    Route::get('/profile', [ProfileController::class, 'show'])
+        ->name('profile.show');
+
+    // Logout
+    Route::post('/logout', function () {
+        Auth::guard('web')->logout();
+        request()->session()->invalidate();
+        request()->session()->regenerateToken();
+        return redirect('/');
+    })->name('logout');
 });
 
 // DEBUG: Check auth status
