@@ -9,7 +9,7 @@
     </div>
 
     {{-- Main Card with Profile Editor Alpine Component --}}
-    <div class="bg-white rounded-lg shadow-md p-6" x-data="profileEditor(@json($user))">
+    <div class="bg-white rounded-lg shadow-md p-6" x-data="profileEditor(@js($user))">
 
         {{-- Read-only Section --}}
         <div class="mb-6 pb-6 border-b border-gray-200">

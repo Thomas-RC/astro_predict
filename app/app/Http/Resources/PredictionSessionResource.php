@@ -85,12 +85,40 @@ class PredictionSessionResource extends JsonResource
     private function getExplanation(string $strategy): string
     {
         return match ($strategy) {
-            'core' => $this->gemini_response['explanation']
-                ?? 'Na podstawie analizy ML i symboliki snu.',
+            'core' => $this->getCoreExplanation(),
             'shadow' => 'Zimne liczby wykazujące potencjał powrotu do średniej.',
             'astro' => 'Liczby dobrane na podstawie numerologii i astrologii.',
             default => '',
         };
+    }
+
+    /**
+     * Pobiera wyjaśnienie dla strategii CORE.
+     */
+    private function getCoreExplanation(): string
+    {
+        // Jeśli jest wyjaśnienie z interpretacji snu
+        if (isset($this->gemini_response['explanation'])) {
+            $dreamExplanation = $this->gemini_response['explanation'];
+            
+            // Sprawdź ile kuponów CORE zostało wygenerowanych przez AI
+            $coreCoupons = $this->coupons->where('strategy', 'core');
+            $totalCore = $coreCoupons->count();
+            
+            if ($totalCore > 1) {
+                return "{$dreamExplanation} Dodatkowo wygenerowano kombinacje AI na podstawie analizy statystycznej top-20 liczb ML oraz kombinacje czysto statystyczne.";
+            }
+            
+            return $dreamExplanation;
+        }
+        
+        // Sprawdź czy są kupony CORE (mogą być z AI bez snu)
+        $coreCoupons = $this->coupons->where('strategy', 'core');
+        if ($coreCoupons->isNotEmpty()) {
+            return 'Kombinacje wygenerowane przez AI na podstawie analizy statystycznej top-20 liczb ML oraz kombinacje czysto statystyczne.';
+        }
+        
+        return 'Na podstawie analizy ML.';
     }
 
     /**

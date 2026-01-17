@@ -163,8 +163,8 @@
                     </h3>
                     <p class="text-gray-700 mb-4 leading-relaxed">
                         Połączenie modelu ML (analiza 10 lat historii losowań)
-                        z interpretacją snów przez AI (Gemini).
-                        Twarde dane + intuicja.
+                        z AI (Gemini) - interpretacja snów i analiza statystyczna.
+                        Twarde dane + inteligencja AI. <strong class="text-blue-700">Wymaga konfiguracji Vertex AI.</strong>
                     </p>
                     <ul class="space-y-2 text-sm text-gray-600">
                         <li class="flex items-start">
@@ -177,7 +177,7 @@
                             <svg class="w-5 h-5 text-blue-600 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/>
                             </svg>
-                            <span>Interpretacja symboli snów</span>
+                            <span>AI generuje 30-50% kuponów (z snem lub bez)</span>
                         </li>
                         <li class="flex items-start">
                             <svg class="w-5 h-5 text-blue-600 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -286,7 +286,7 @@
                     ],
                     [
                         'q' => 'Czy muszę opisywać sny?',
-                        'a' => 'Nie. Opis snu jest opcjonalny. Jeśli go podasz, AI (Gemini) zinterpretuje symbolikę i wybierze liczby pasujące do Twojego snu. Bez opisu snu strategia CORE bazuje wyłącznie na wynikach ML.'
+                        'a' => 'Nie. Opis snu jest opcjonalny. Strategia CORE wymaga skonfigurowania Vertex AI. Jeśli podasz opis snu, AI zinterpretuje symbolikę i wybierze liczby pasujące do Twojego snu. Bez opisu snu AI i tak działa - generuje kombinacje na podstawie analizy statystycznej top-20 liczb ML. Około 30-50% kuponów CORE jest generowanych przez AI (z snem lub bez), reszta bazuje na wynikach ML.'
                     ],
                     [
                         'q' => 'Czy mogę usunąć swoje dane?',

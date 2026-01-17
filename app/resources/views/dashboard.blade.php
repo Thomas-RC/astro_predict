@@ -1,9 +1,12 @@
 @extends('layouts.app', ['title' => 'Generator Strategii'])
 
 @section('content')
+@php
+    $hasVertexAi = $hasVertexAi ?? false;
+@endphp
 <div class="max-w-7xl mx-auto">
     {{-- Vertex AI Promo Banner (only for users without config) --}}
-    @unless($hasVertexAi ?? false)
+    @unless($hasVertexAi)
         <x-vertex-ai-promo-banner />
     @endunless
 
@@ -220,10 +223,11 @@
         {{-- Results Section (Desktop: Tabs, Mobile: Stacked) --}}
         <div x-show="result !== null" x-cloak id="results">
             {{-- Desktop: Horizontal Tabs --}}
-            <div class="hidden md:block" x-data="{ activeTab: 'core' }">
+            <div class="hidden md:block" x-data="{ activeTab: @js($hasVertexAi ? 'core' : 'shadow') }">
                 {{-- Tab Navigation --}}
                 <div class="border-b border-gray-200 mb-6">
                     <nav class="flex space-x-8" role="tablist" aria-label="Koszyki strategii">
+                        @if($hasVertexAi)
                         <button @click="activeTab = 'core'"
                                 :class="activeTab === 'core' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
                                 class="py-4 px-1 border-b-2 font-medium text-sm transition"
@@ -237,6 +241,20 @@
                                 </span>
                             </span>
                         </button>
+                        @else
+                        <button disabled
+                                class="py-4 px-1 border-b-2 font-medium text-sm transition opacity-50 cursor-not-allowed"
+                                role="tab"
+                                aria-disabled="true"
+                                title="Strategia CORE wymaga konfiguracji Vertex AI">
+                            <span class="flex items-center space-x-2">
+                                <span class="text-gray-400"><i class="fa-solid fa-bullseye mr-1"></i> CORE</span>
+                                <span class="text-xs text-gray-400">
+                                    <i class="fa-solid fa-lock mr-1"></i> Wymaga Vertex AI
+                                </span>
+                            </span>
+                        </button>
+                        @endif
 
                         <button @click="activeTab = 'shadow'"
                                 :class="activeTab === 'shadow' ? 'border-purple-600 text-purple-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
@@ -270,11 +288,28 @@
 
                 {{-- Tab Panels --}}
                 <div class="space-y-6">
+                    @if($hasVertexAi)
                     <div x-show="activeTab === 'core'" role="tabpanel">
                         <div x-show="result?.baskets?.core" class="bg-white rounded-xl shadow-md p-6">
                             <p class="text-gray-600">Koszyk CORE (placeholder - dane: <span x-text="result?.baskets?.core?.coupon_count"></span> kuponów)</p>
                         </div>
                     </div>
+                    @else
+                    <div x-show="activeTab === 'core'" role="tabpanel" x-cloak>
+                        <div class="bg-gray-50 rounded-xl border-2 border-dashed border-gray-300 p-8 text-center">
+                            <div class="mb-4">
+                                <i class="fa-solid fa-lock text-gray-400 text-4xl"></i>
+                            </div>
+                            <h3 class="text-lg font-semibold text-gray-700 mb-2">Strategia CORE niedostępna</h3>
+                            <p class="text-gray-600 mb-4">Strategia CORE wymaga skonfigurowania Vertex AI do interpretacji snów.</p>
+                            <a href="{{ route('settings.vertex-ai') }}" 
+                               class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors">
+                                <i class="fa-solid fa-cog mr-2"></i>
+                                Skonfiguruj Vertex AI
+                            </a>
+                        </div>
+                    </div>
+                    @endif
 
                     <div x-show="activeTab === 'shadow'" x-cloak role="tabpanel">
                         <div x-show="result?.baskets?.shadow" class="bg-white rounded-xl shadow-md p-6">
@@ -294,10 +329,17 @@
             <div class="md:hidden" x-data="basketScroller">
                 {{-- Sticky Navigation Dots --}}
                 <div class="flex justify-center gap-2 mb-4 sticky top-0 bg-gray-50 py-3 z-10">
+                    @if($hasVertexAi)
                     <button @click="scrollToBasket(0)"
                             :class="activeBasketIndex === 0 ? 'bg-blue-600 w-8' : 'bg-gray-300 w-2'"
                             class="h-2 rounded-full transition-all"
                             aria-label="Przejdź do CORE"></button>
+                    @else
+                    <button disabled
+                            class="h-2 w-2 rounded-full bg-gray-300 opacity-50 cursor-not-allowed"
+                            aria-label="CORE niedostępne - wymaga Vertex AI"
+                            title="CORE wymaga Vertex AI"></button>
+                    @endif
                     <button @click="scrollToBasket(1)"
                             :class="activeBasketIndex === 1 ? 'bg-purple-600 w-8' : 'bg-gray-300 w-2'"
                             class="h-2 rounded-full transition-all"
@@ -310,9 +352,24 @@
 
                 {{-- Stacked Cards --}}
                 <div class="space-y-6">
+                    @if($hasVertexAi)
                     <div x-show="result?.baskets?.core" id="basket-core" class="bg-white rounded-xl shadow-md p-6">
                         <p class="text-gray-600">Koszyk CORE (mobile)</p>
                     </div>
+                    @else
+                    <div id="basket-core" class="bg-gray-50 rounded-xl border-2 border-dashed border-gray-300 p-6 text-center">
+                        <div class="mb-3">
+                            <i class="fa-solid fa-lock text-gray-400 text-3xl"></i>
+                        </div>
+                        <h3 class="text-base font-semibold text-gray-700 mb-1">Strategia CORE niedostępna</h3>
+                        <p class="text-sm text-gray-600 mb-3">Wymaga konfiguracji Vertex AI</p>
+                        <a href="{{ route('settings.vertex-ai') }}" 
+                           class="inline-flex items-center px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors">
+                            <i class="fa-solid fa-cog mr-1.5 text-xs"></i>
+                            Skonfiguruj
+                        </a>
+                    </div>
+                    @endif
                     <div x-show="result?.baskets?.shadow" id="basket-shadow" class="bg-white rounded-xl shadow-md p-6">
                         <p class="text-gray-600">Koszyk SHADOW (mobile)</p>
                     </div>

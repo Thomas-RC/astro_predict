@@ -1,4 +1,4 @@
-.PHONY: help install up down build logs shell migrate fresh test lint dev landing npm-install cache-clear \
+.PHONY: help install up down build logs shell migrate fresh test lint dev landing npm-install npm-build cache-clear \
         ml-build ml-train ml-train-db ml-train-gpu ml-download-data ml-shell ml-logs
 
 # Default target
@@ -27,10 +27,11 @@ help:
 	@echo "  make ml-shell       - Open shell in ML container"
 	@echo "  make ml-logs        - Show ML service logs"
 	@echo ""
-	@echo "Development commands (local):"
+	@echo "Frontend/Asset commands:"
 	@echo "  make npm-install - Install Node.js dependencies"
-	@echo "  make dev        - Start Vite dev server (requires npm-install first)"
-	@echo "  make landing    - Start landing page (Vite + Laravel) in background"
+	@echo "  make npm-build   - Build production assets"
+	@echo "  make dev         - Start Vite dev server (requires npm-install first)"
+	@echo "  make landing     - Start landing page (Vite + Laravel) in background"
 
 # First-time setup
 install:
@@ -142,3 +143,28 @@ ml-shell:
 # Show ML service logs
 ml-logs:
 	docker compose logs -f ml
+
+# ============================================================
+# Frontend/Asset commands
+# ============================================================
+
+# Install Node.js dependencies
+npm-install:
+	docker compose exec php bash -c "cd /var/www/html && npm install"
+
+# Build production assets
+npm-build:
+	@echo "Building production assets..."
+	docker compose exec php bash -c "cd /var/www/html && npm run build"
+	@echo "Assets built successfully!"
+
+# Start Vite dev server
+dev:
+	@echo "Starting Vite dev server..."
+	docker compose exec php bash -c "cd /var/www/html && npm run dev"
+
+# Start landing page (Vite + Laravel) in background
+landing:
+	@echo "Starting landing page in background..."
+	docker compose up -d
+	docker compose exec -d php bash -c "cd /var/www/html && npm run dev"

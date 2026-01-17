@@ -15,23 +15,35 @@ use Illuminate\Http\Resources\Json\ResourceCollection;
 class PredictionSessionCollection extends ResourceCollection
 {
     /**
+     * Specify the resource that this collection collects.
+     *
+     * @var string
+     */
+    public $collects = null; // Disable auto-wrapping with PredictionSessionResource
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
         return [
-            'data' => $this->collection->map(fn (PredictionSession $session) => [
-                'id' => $session->id,
-                'created_at' => $session->created_at?->toIso8601String(),
-                'target_draw' => [
-                    'date' => $session->target_draw_date->toDateString(),
-                    'time_slot' => $session->target_time_slot,
-                ],
-                'budget' => (float) $session->budget,
-                'coupon_count' => $session->coupons_count ?? $session->coupons->count(),
-                'hit_summary' => $this->getHitSummary($session),
-                'status' => $this->getStatus($session),
-            ]),
+            'data' => $this->collection->map(function ($item) {
+                // Handle both raw models and resources
+                $session = $item instanceof PredictionSession ? $item : $item->resource;
+
+                return [
+                    'id' => $session->id,
+                    'created_at' => $session->created_at?->toIso8601String(),
+                    'target_draw' => [
+                        'date' => $session->target_draw_date->toDateString(),
+                        'time_slot' => $session->target_time_slot,
+                    ],
+                    'budget' => (float) $session->budget,
+                    'coupon_count' => $session->coupons_count ?? $session->coupons->count(),
+                    'hit_summary' => $this->getHitSummary($session),
+                    'status' => $this->getStatus($session),
+                ];
+            }),
             'meta' => [
                 'current_page' => $this->currentPage(),
                 'last_page' => $this->lastPage(),

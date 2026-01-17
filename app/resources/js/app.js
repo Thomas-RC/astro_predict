@@ -9,7 +9,7 @@ import './components/sessionGenerator';
 import './components/basketScroller';
 import './components/sessionHistory';
 import './components/sessionDetail';
-import './components/profileEditor';
+import profileEditor from './components/profileEditor';
 import vertexAiSettings from './components/vertexAiSettings';
 
 // Import stores
@@ -21,6 +21,7 @@ Alpine.plugin(persist);
 
 // Register Alpine components
 Alpine.data('onboardingForm', onboardingForm);
+Alpine.data('profileEditor', profileEditor);
 Alpine.data('vertexAiSettings', vertexAiSettings);
 
 // FAQ Accordion Component

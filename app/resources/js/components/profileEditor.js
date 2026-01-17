@@ -1,10 +1,8 @@
-import Alpine from 'alpinejs';
-
 /**
  * Profile Editor Alpine.js Component
  * Manages user profile editing with validation, API communication, and account deletion.
  */
-Alpine.data('profileEditor', (userData) => ({
+export default (userData) => ({
     // Original data (for change detection)
     originalUser: userData,
 
@@ -196,6 +194,4 @@ Alpine.data('profileEditor', (userData) => ({
         this.showModal = false;
         this.confirmationText = '';
     },
-}));
-
-export default {};
+});

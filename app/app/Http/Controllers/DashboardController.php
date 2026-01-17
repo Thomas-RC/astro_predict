@@ -23,7 +23,7 @@ class DashboardController extends Controller
             'couponPrice' => 2.50,
             'today' => now()->toDateString(),
             'maxDate' => now()->addDays(7)->toDateString(),
-            'hasVertexAi' => $user->hasVertexAiConfigured(),
+            'hasVertexAi' => $user ? $user->hasVertexAiConfigured() : false,
         ]);
     }
 }
