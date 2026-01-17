@@ -1,9 +1,10 @@
-.PHONY: help install up down build logs shell migrate fresh test lint
+.PHONY: help install up down build logs shell migrate fresh test lint dev landing npm-install cache-clear
 
 # Default target
 help:
 	@echo "Asystent Gier Liczbowych - Available commands:"
 	@echo ""
+	@echo "Docker commands:"
 	@echo "  make install    - First-time setup: create Laravel project and install dependencies"
 	@echo "  make up         - Start all containers"
 	@echo "  make down       - Stop all containers"
@@ -14,6 +15,12 @@ help:
 	@echo "  make fresh      - Fresh migration with seeders"
 	@echo "  make test       - Run tests"
 	@echo "  make lint       - Run code linting"
+	@echo "  make cache-clear - Clear all Laravel caches"
+	@echo ""
+	@echo "Development commands (local):"
+	@echo "  make npm-install - Install Node.js dependencies"
+	@echo "  make dev        - Start Vite dev server (requires npm-install first)"
+	@echo "  make landing    - Start landing page (Vite + Laravel) in background"
 
 # First-time setup
 install:
@@ -65,3 +72,12 @@ test:
 # Run linting
 lint:
 	docker compose exec php ./vendor/bin/pint
+
+# Clear all caches
+cache-clear:
+	@echo "Clearing Laravel caches..."
+	docker compose exec php php artisan cache:clear
+	docker compose exec php php artisan config:clear
+	docker compose exec php php artisan route:clear
+	docker compose exec php php artisan view:clear
+	@echo "Cache cleared successfully!"

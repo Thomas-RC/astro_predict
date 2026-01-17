@@ -39,7 +39,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
 ### Controller
 
-**Plik:** `app/Http/Controllers/HistoryController.php`
+**Plik:** `app/app/Http/Controllers/HistoryController.php`
 
 ```php
 <?php

@@ -35,7 +35,7 @@ Route::get('/draws', [DrawController::class, 'index'])
 
 ### Controller
 
-**Plik:** `app/Http/Controllers/DrawController.php`
+**Plik:** `app/app/Http/Controllers/DrawController.php`
 
 **Metoda:** `index()`
 

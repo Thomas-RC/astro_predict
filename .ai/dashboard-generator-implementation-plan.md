@@ -25,7 +25,7 @@ Route::middleware(['auth:sanctum', 'verified.birthdate'])->group(function () {
 
 ### Middleware: `verified.birthdate`
 ```php
-// app/Http/Middleware/EnsureBirthDateSet.php
+// app/app/Http/Middleware/EnsureBirthDateSet.php
 namespace App\Http\Middleware;
 
 use Closure;
@@ -46,7 +46,7 @@ class EnsureBirthDateSet
 
 ### Controller
 ```php
-// app/Http/Controllers/DashboardController.php
+// app/app/Http/Controllers/DashboardController.php
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;

@@ -32,7 +32,7 @@ Route::get('/', [WelcomeController::class, 'index'])
 
 ### Controller
 ```php
-// app/Http/Controllers/WelcomeController.php
+// app/app/Http/Controllers/WelcomeController.php
 namespace App\Http\Controllers;
 
 use App\Models\User;
@@ -575,7 +575,7 @@ Opcjonalnie: Throttle na route `/` (60 req/min) aby zapobiec scrapingowi statyst
 ### Content Security Policy
 Dodać CSP header dla inline scripts (Vite nonce):
 ```php
-// app/Http/Middleware/AddContentSecurityPolicy.php
+// app/app/Http/Middleware/AddContentSecurityPolicy.php
 $response->headers->set('Content-Security-Policy', "script-src 'self' 'nonce-{$nonce}'");
 ```
 

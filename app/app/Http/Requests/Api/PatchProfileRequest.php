@@ -1,20 +1,13 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Http\Requests\Api;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/**
- * Walidacja częściowej aktualizacji profilu użytkownika.
- *
- * Endpoint: PATCH /api/user
- */
 class PatchProfileRequest extends FormRequest
 {
     /**
-     * Określa czy użytkownik ma uprawnienia do wykonania żądania.
+     * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool
     {
@@ -22,37 +15,35 @@ class PatchProfileRequest extends FormRequest
     }
 
     /**
-     * Reguły walidacji dla żądania.
+     * Get the validation rules that apply to the request.
      *
-     * @return array<string, array<int, mixed>>
+     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            'name' => [
-                'sometimes',
-                'string',
-                'max:255',
-            ],
+            'name' => ['sometimes', 'string', 'max:255'],
             'birth_date' => [
                 'sometimes',
                 'date',
-                'before:-18 years',
+                'before:-18 years', // Minimum 18 years old
+                'after:-100 years', // Maximum 100 years old
             ],
         ];
     }
 
     /**
-     * Niestandardowe komunikaty błędów walidacji.
+     * Get custom error messages for validation rules.
      *
      * @return array<string, string>
      */
     public function messages(): array
     {
         return [
-            'name.max' => 'Imię nie może przekraczać 255 znaków.',
+            'name.max' => 'Imię nie może być dłuższe niż 255 znaków.',
             'birth_date.date' => 'Nieprawidłowy format daty.',
-            'birth_date.before' => 'Musisz mieć co najmniej 18 lat.',
+            'birth_date.before' => 'Musisz mieć ukończone 18 lat.',
+            'birth_date.after' => 'Nieprawidłowa data urodzenia.',
         ];
     }
 }

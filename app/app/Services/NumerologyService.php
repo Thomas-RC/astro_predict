@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -147,5 +148,104 @@ class NumerologyService
         $lifePath = $user->life_path_number ?? 'nieznana';
 
         return "Liczba Drogi Życia {$lifePath}, znak zodiaku {$zodiac} - szczęśliwe liczby dobrane na podstawie numerologii i astrologii.";
+    }
+
+    /**
+     * Calculate Life Path Number from birth date
+     *
+     * The Life Path Number is calculated by reducing the birth date
+     * to a single digit (1-9) or master number (11, 22, 33)
+     *
+     * @param Carbon|string $birthDate
+     * @return int Life Path Number (1-9, 11, 22, or 33)
+     */
+    public function calculateLifePathNumber(Carbon|string $birthDate): int
+    {
+        if (is_string($birthDate)) {
+            $birthDate = Carbon::parse($birthDate);
+        }
+
+        // Get day, month, and year as separate numbers
+        $day = $birthDate->day;
+        $month = $birthDate->month;
+        $year = $birthDate->year;
+
+        // Reduce each component to single digit or master number
+        $dayReduced = $this->reduceToSingleDigit($day);
+        $monthReduced = $this->reduceToSingleDigit($month);
+        $yearReduced = $this->reduceToSingleDigit($year);
+
+        // Sum all reduced components
+        $sum = $dayReduced + $monthReduced + $yearReduced;
+
+        // Reduce the final sum to single digit or master number
+        return $this->reduceToSingleDigit($sum);
+    }
+
+    /**
+     * Get Zodiac Sign from birth date
+     *
+     * @param Carbon|string $birthDate
+     * @return string Zodiac sign name in Polish
+     */
+    public function getZodiacSign(Carbon|string $birthDate): string
+    {
+        if (is_string($birthDate)) {
+            $birthDate = Carbon::parse($birthDate);
+        }
+
+        $month = $birthDate->month;
+        $day = $birthDate->day;
+
+        return match (true) {
+            ($month === 3 && $day >= 21) || ($month === 4 && $day <= 19) => 'Baran',
+            ($month === 4 && $day >= 20) || ($month === 5 && $day <= 20) => 'Byk',
+            ($month === 5 && $day >= 21) || ($month === 6 && $day <= 20) => 'Bliźnięta',
+            ($month === 6 && $day >= 21) || ($month === 7 && $day <= 22) => 'Rak',
+            ($month === 7 && $day >= 23) || ($month === 8 && $day <= 22) => 'Lew',
+            ($month === 8 && $day >= 23) || ($month === 9 && $day <= 22) => 'Panna',
+            ($month === 9 && $day >= 23) || ($month === 10 && $day <= 22) => 'Waga',
+            ($month === 10 && $day >= 23) || ($month === 11 && $day <= 21) => 'Skorpion',
+            ($month === 11 && $day >= 22) || ($month === 12 && $day <= 21) => 'Strzelec',
+            ($month === 12 && $day >= 22) || ($month === 1 && $day <= 19) => 'Koziorożec',
+            ($month === 1 && $day >= 20) || ($month === 2 && $day <= 18) => 'Wodnik',
+            ($month === 2 && $day >= 19) || ($month === 3 && $day <= 20) => 'Ryby',
+            default => 'Unknown',
+        };
+    }
+
+    /**
+     * Reduce a number to single digit (1-9) or master number (11, 22, 33)
+     *
+     * @param int $number
+     * @return int
+     */
+    private function reduceToSingleDigit(int $number): int
+    {
+        while ($number > 9) {
+            // Check for master numbers
+            if (in_array($number, [11, 22, 33])) {
+                return $number;
+            }
+
+            // Sum the digits
+            $number = array_sum(str_split((string) $number));
+        }
+
+        return $number;
+    }
+
+    /**
+     * Get complete numerology profile for a user
+     *
+     * @param Carbon|string $birthDate
+     * @return array
+     */
+    public function getProfile(Carbon|string $birthDate): array
+    {
+        return [
+            'life_path_number' => $this->calculateLifePathNumber($birthDate),
+            'zodiac_sign' => $this->getZodiacSign($birthDate),
+        ];
     }
 }

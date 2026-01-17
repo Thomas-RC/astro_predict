@@ -12,7 +12,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->redirectGuestsTo('/');
+        $middleware->redirectUsersTo('/dashboard');
+
+        // Enable stateful API for Sanctum session-based authentication
+        $middleware->statefulApi();
+
+        // Register middleware aliases
+        $middleware->alias([
+            'guest.birthdate' => \App\Http\Middleware\EnsureBirthDateNotSet::class,
+            'verified.birthdate' => \App\Http\Middleware\EnsureBirthDateSet::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

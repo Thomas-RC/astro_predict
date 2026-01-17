@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\PatchProfileRequest;
 use App\Http\Requests\Api\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
+use App\Services\NumerologyService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -24,6 +25,10 @@ use Illuminate\Support\Facades\DB;
  */
 class UserController extends Controller
 {
+    public function __construct(
+        private readonly NumerologyService $numerologyService
+    ) {}
+
     /**
      * Pobiera profil aktualnego użytkownika.
      *
@@ -55,7 +60,16 @@ class UserController extends Controller
     public function patch(PatchProfileRequest $request): UserResource
     {
         $user = $request->user();
-        $user->update($request->validated());
+        $validated = $request->validated();
+
+        // If birth_date is being updated, calculate numerology values
+        if (isset($validated['birth_date'])) {
+            $profile = $this->numerologyService->getProfile($validated['birth_date']);
+            $validated['life_path_number'] = $profile['life_path_number'];
+            $validated['zodiac_sign'] = $profile['zodiac_sign'];
+        }
+
+        $user->update($validated);
 
         return new UserResource($user->fresh());
     }

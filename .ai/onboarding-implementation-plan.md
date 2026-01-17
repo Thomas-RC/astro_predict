@@ -29,7 +29,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
 ### Middleware: `guest.birthdate`
 ```php
-// app/Http/Middleware/EnsureBirthDateNotSet.php
+// app/app/Http/Middleware/EnsureBirthDateNotSet.php
 namespace App\Http\Middleware;
 
 use Closure;
@@ -58,7 +58,7 @@ protected $middlewareAliases = [
 
 ### Controller
 ```php
-// app/Http/Controllers/OnboardingController.php
+// app/app/Http/Controllers/OnboardingController.php
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
@@ -434,7 +434,7 @@ x-data="onboardingForm(@json(['minDate' => $minDate, 'maxDate' => $maxDate]))"
 **FormRequest:** `App\Http\Requests\Api\PatchProfileRequest`
 
 ```php
-// app/Http/Requests/Api/PatchProfileRequest.php
+// app/app/Http/Requests/Api/PatchProfileRequest.php
 namespace App\Http\Requests\Api;
 
 use Illuminate\Foundation\Http\FormRequest;
@@ -589,7 +589,7 @@ Musisz mieć ukończone 18 lat.
 
 **Implementacja obliczeń:**
 ```php
-// app/Services/NumerologyService.php
+// app/app/Services/NumerologyService.php
 namespace App\Services;
 
 use Carbon\Carbon;
@@ -654,7 +654,7 @@ class NumerologyService
 
 **Integracja w UserController:**
 ```php
-// app/Http/Controllers/Api/UserController.php
+// app/app/Http/Controllers/Api/UserController.php
 public function update(PatchProfileRequest $request)
 {
     $user = $request->user();
@@ -689,7 +689,7 @@ public function update(PatchProfileRequest $request)
 
 **Przykład:**
 ```php
-// app/Http/Controllers/Auth/GoogleCallbackController.php
+// app/app/Http/Controllers/Auth/GoogleCallbackController.php
 public function handleCallback()
 {
     $googleUser = Socialite::driver('google')->user();

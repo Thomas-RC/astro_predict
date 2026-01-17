@@ -8,4 +8,40 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Strategy Colors - Blue (CORE) */
+    --color-core-50: oklch(0.97 0.014 254.604);
+    --color-core-100: oklch(0.932 0.032 255.585);
+    --color-core-200: oklch(0.882 0.059 254.128);
+    --color-core-300: oklch(0.809 0.105 251.813);
+    --color-core-400: oklch(0.707 0.165 254.624);
+    --color-core-500: oklch(0.623 0.214 259.815);
+    --color-core-600: oklch(0.546 0.245 262.881);
+    --color-core-700: oklch(0.488 0.243 264.376);
+    --color-core-800: oklch(0.424 0.199 265.638);
+    --color-core-900: oklch(0.379 0.146 265.522);
+
+    /* Strategy Colors - Purple (SHADOW) */
+    --color-shadow-50: oklch(0.977 0.014 308.299);
+    --color-shadow-100: oklch(0.946 0.033 307.174);
+    --color-shadow-200: oklch(0.902 0.063 306.703);
+    --color-shadow-300: oklch(0.827 0.119 306.383);
+    --color-shadow-400: oklch(0.714 0.203 305.504);
+    --color-shadow-500: oklch(0.627 0.265 303.9);
+    --color-shadow-600: oklch(0.558 0.288 302.321);
+    --color-shadow-700: oklch(0.496 0.265 301.924);
+    --color-shadow-800: oklch(0.438 0.218 303.724);
+    --color-shadow-900: oklch(0.381 0.176 304.987);
+
+    /* Strategy Colors - Amber/Orange (ASTRO) */
+    --color-astro-50: oklch(0.987 0.022 95.277);
+    --color-astro-100: oklch(0.962 0.059 95.617);
+    --color-astro-200: oklch(0.924 0.12 95.746);
+    --color-astro-300: oklch(0.879 0.169 91.605);
+    --color-astro-400: oklch(0.828 0.189 84.429);
+    --color-astro-500: oklch(0.769 0.188 70.08);
+    --color-astro-600: oklch(0.666 0.179 58.318);
+    --color-astro-700: oklch(0.555 0.163 48.998);
+    --color-astro-800: oklch(0.473 0.137 46.201);
+    --color-astro-900: oklch(0.414 0.112 45.904);
 }
