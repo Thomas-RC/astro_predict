@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     {{-- SEO Meta Tags --}}
-    <meta name="description" content="{{ $metaDescription ?? 'Inteligentny Asystent Gier Liczbowych łączy analizę ML, interpretację snów przez AI (Gemini) i numerologię. Wybieraj liczby do Multi Multi z naukowym podejściem.' }}">
+    <meta name="description" content="@yield('metaDescription', $metaDescription ?? 'Inteligentny Asystent Gier Liczbowych łączy analizę ML, interpretację snów przez AI (Gemini) i numerologię. Wybieraj liczby do Multi Multi z naukowym podejściem.')">
     <meta name="keywords" content="Multi Multi, loteria, liczby, AI, machine learning, numerologia, predykcja liczb, gry liczbowe, Google OAuth">
     <meta name="author" content="Asystent Gier Liczbowych">
 
     {{-- Open Graph Meta Tags (Facebook, LinkedIn) --}}
     <meta property="og:type" content="website">
-    <meta property="og:title" content="{{ $ogTitle ?? 'Asystent Gier Liczbowych - Inteligentne Wybieranie Liczb' }}">
-    <meta property="og:description" content="{{ $ogDescription ?? 'Łączymy analizę ML, interpretację snów przez AI i numerologię, aby pomóc Ci w wyborze liczb do gry Multi Multi.' }}">
+    <meta property="og:title" content="@yield('ogTitle', $ogTitle ?? 'Asystent Gier Liczbowych - Inteligentne Wybieranie Liczb')">
+    <meta property="og:description" content="@yield('ogDescription', $ogDescription ?? 'Łączymy analizę ML, interpretację snów przez AI i numerologię, aby pomóc Ci w wyborze liczb do gry Multi Multi.')">
     <meta property="og:url" content="{{ $ogUrl ?? url()->current() }}">
     <meta property="og:image" content="{{ $ogImage ?? asset('images/og-image.jpg') }}">
     <meta property="og:image:width" content="1200">
@@ -29,7 +29,7 @@
     {{-- Canonical URL --}}
     <link rel="canonical" href="{{ $canonicalUrl ?? url()->current() }}">
 
-    <title>{{ $title ?? 'Asystent Gier Liczbowych' }}</title>
+    <title>@yield('title', $title ?? 'Asystent Gier Liczbowych')</title>
 
     {{-- Font Awesome --}}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />

@@ -8,6 +8,13 @@ use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StatsController;
+use App\Http\Controllers\DrawController;
+use App\Http\Controllers\VertexAiSettingsController;
+
+// Public routes (no auth required)
+Route::get('/draws', [DrawController::class, 'index'])
+    ->name('draws.index');
 
 Route::get('/', [WelcomeController::class, 'index'])
     ->name('home')
@@ -45,6 +52,20 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // Profile - user profile management
     Route::get('/profile', [ProfileController::class, 'show'])
         ->name('profile.show');
+
+    // Stats - user statistics dashboard
+    Route::get('/stats', [StatsController::class, 'index'])
+        ->name('stats.index');
+
+    // Vertex AI Settings
+    Route::prefix('settings')->name('settings.')->group(function () {
+        Route::get('/vertex-ai', [VertexAiSettingsController::class, 'show'])
+            ->name('vertex-ai');
+        Route::put('/vertex-ai', [VertexAiSettingsController::class, 'update'])
+            ->name('vertex-ai.update');
+        Route::delete('/vertex-ai', [VertexAiSettingsController::class, 'destroy'])
+            ->name('vertex-ai.destroy');
+    });
 
     // Logout
     Route::post('/logout', function () {

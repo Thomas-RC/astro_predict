@@ -36,9 +36,17 @@ class ProfileController extends Controller
             'created_at' => $user->created_at?->toIso8601String(),
         ];
 
+        // Przygotuj dane konfiguracji Vertex AI
+        $vertexAiConfig = $user->vertexAiConfig;
+
         return view('profile', [
             'user' => $userData,
             'title' => 'Profil użytkownika',
+            'vertexAi' => $vertexAiConfig ? [
+                'enabled' => $vertexAiConfig->enabled,
+                'project_id' => $vertexAiConfig->project_id,
+                'last_test_success' => $vertexAiConfig->last_test_success,
+            ] : null,
         ]);
     }
 }

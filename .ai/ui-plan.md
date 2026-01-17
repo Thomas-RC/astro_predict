@@ -2225,7 +2225,608 @@ resources/
 
 ---
 
+## 9. Ustawienia Vertex AI (Integracja Google AI)
+
+### 9.1 Przegląd Funkcjonalności
+
+Użytkownicy mogą opcjonalnie skonfigurować własny klucz API Vertex AI (Google Cloud), aby uzyskać:
+- Dokładniejsze interpretacje snów
+- Bardziej spersonalizowane wyniki w koszyku CORE
+- Wyższy priorytet przetwarzania
+
+Bez konfiguracji Vertex AI system działa w trybie podstawowym (fallback na ML bez interpretacji snów).
+
+### 9.2 Widok: Ustawienia Vertex AI
+
+- **Plik:** `resources/views/settings/vertex-ai.blade.php`
+- **Route:** `GET /settings/vertex-ai` (auth middleware)
+- **Typ:** Interaktywny (formularz konfiguracji)
+- **Komponenty Alpine:** `vertexAiSettings`
+
+**Kluczowe elementy:**
+
+1. **Status Section:**
+   - Badge: "Skonfigurowane" (zielony) / "Nieskonfigurowane" (szary)
+   - Informacja o korzyściach z Vertex AI
+
+2. **Formularz konfiguracji:**
+   - Input: Google Cloud Project ID
+   - Textarea: Service Account JSON Key (encrypted storage)
+   - Select: Region (us-central1, europe-west1, etc.)
+   - Checkbox: "Włącz interpretację snów przez AI"
+
+3. **Sekcja testowa:**
+   - Przycisk "Testuj połączenie"
+   - Status testu (success/error)
+
+4. **Akcje:**
+   - "Zapisz ustawienia"
+   - "Usuń konfigurację" (z potwierdzeniem)
+
+**Layout:** `layouts.app`
+
+**Alpine.js Component:**
+```javascript
+Alpine.data('vertexAiSettings', (config) => ({
+    // Form data
+    projectId: config?.project_id || '',
+    serviceAccountKey: '', // Never pre-filled for security
+    region: config?.region || 'europe-west1',
+    enabled: config?.enabled ?? false,
+
+    // UI state
+    saving: false,
+    testing: false,
+    testResult: null,
+    showDeleteModal: false,
+    hasExistingConfig: !!config?.project_id,
+
+    // Validation
+    get isFormValid() {
+        return this.projectId.trim().length > 0
+            && (this.hasExistingConfig || this.serviceAccountKey.trim().length > 0)
+            && this.region.length > 0;
+    },
+
+    async testConnection() {
+        this.testing = true;
+        this.testResult = null;
+
+        try {
+            const response = await fetch('/api/settings/vertex-ai/test', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({
+                    project_id: this.projectId,
+                    service_account_key: this.serviceAccountKey || undefined,
+                    region: this.region
+                })
+            });
+
+            const data = await response.json();
+
+            this.testResult = {
+                success: response.ok,
+                message: data.message
+            };
+
+        } catch (e) {
+            this.testResult = {
+                success: false,
+                message: 'Błąd połączenia z serwerem'
+            };
+        } finally {
+            this.testing = false;
+        }
+    },
+
+    async save() {
+        if (!this.isFormValid) return;
+
+        this.saving = true;
+
+        try {
+            const response = await fetch('/api/settings/vertex-ai', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({
+                    project_id: this.projectId,
+                    service_account_key: this.serviceAccountKey || undefined,
+                    region: this.region,
+                    enabled: this.enabled
+                })
+            });
+
+            if (response.ok) {
+                this.hasExistingConfig = true;
+                this.serviceAccountKey = ''; // Clear for security
+                this.$dispatch('toast', {
+                    type: 'success',
+                    message: 'Ustawienia Vertex AI zostały zapisane'
+                });
+            } else {
+                const data = await response.json();
+                throw new Error(data.message);
+            }
+
+        } catch (e) {
+            this.$dispatch('toast', {
+                type: 'error',
+                message: e.message
+            });
+        } finally {
+            this.saving = false;
+        }
+    },
+
+    async deleteConfig() {
+        try {
+            const response = await fetch('/api/settings/vertex-ai', {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                }
+            });
+
+            if (response.ok) {
+                this.projectId = '';
+                this.serviceAccountKey = '';
+                this.region = 'europe-west1';
+                this.enabled = false;
+                this.hasExistingConfig = false;
+                this.showDeleteModal = false;
+
+                this.$dispatch('toast', {
+                    type: 'success',
+                    message: 'Konfiguracja Vertex AI została usunięta'
+                });
+            }
+
+        } catch (e) {
+            this.$dispatch('toast', {
+                type: 'error',
+                message: 'Nie udało się usunąć konfiguracji'
+            });
+        }
+    }
+}))
+```
+
+**Blade Template Structure:**
+```blade
+@extends('layouts.app')
+
+@section('content')
+<div class="max-w-3xl mx-auto">
+    {{-- Page Header --}}
+    <div class="mb-6">
+        <nav class="text-sm text-gray-500 mb-2">
+            <a href="/profile" class="hover:text-blue-600">Profil</a>
+            <span class="mx-2">/</span>
+            <span class="text-gray-900">Ustawienia Vertex AI</span>
+        </nav>
+        <h1 class="text-2xl font-bold text-gray-900">Ustawienia Vertex AI</h1>
+        <p class="text-sm text-gray-600 mt-1">
+            Skonfiguruj integrację z Google Cloud dla dokładniejszych interpretacji snów
+        </p>
+    </div>
+
+    <div x-data="vertexAiSettings(@json($vertexAiConfig))" class="space-y-6">
+        {{-- Status Card --}}
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold text-gray-800">Status integracji</h2>
+                <span x-show="hasExistingConfig && enabled"
+                      class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">
+                    <i class="fa-solid fa-check mr-1"></i> Aktywne
+                </span>
+                <span x-show="hasExistingConfig && !enabled"
+                      class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm font-medium">
+                    <i class="fa-solid fa-pause mr-1"></i> Wstrzymane
+                </span>
+                <span x-show="!hasExistingConfig"
+                      class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-sm font-medium">
+                    <i class="fa-solid fa-xmark mr-1"></i> Nieskonfigurowane
+                </span>
+            </div>
+
+            {{-- Benefits List --}}
+            <div class="bg-blue-50 rounded-lg p-4">
+                <h3 class="font-medium text-blue-900 mb-2">Korzyści z Vertex AI:</h3>
+                <ul class="text-sm text-blue-800 space-y-1">
+                    <li><i class="fa-solid fa-sparkles mr-2"></i>Dokładniejsza interpretacja symboli snu</li>
+                    <li><i class="fa-solid fa-brain mr-2"></i>Spersonalizowane wyjaśnienia "dlaczego te liczby"</li>
+                    <li><i class="fa-solid fa-gauge-high mr-2"></i>Wyższy priorytet przetwarzania</li>
+                    <li><i class="fa-solid fa-shield-halved mr-2"></i>Twoje dane przetwarzane na Twoim koncie Google Cloud</li>
+                </ul>
+            </div>
+        </div>
+
+        {{-- Configuration Form --}}
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-lg font-semibold text-gray-800 mb-4">Konfiguracja</h2>
+
+            <form @submit.prevent="save" class="space-y-4">
+                {{-- Project ID --}}
+                <div>
+                    <label for="project-id" class="block text-sm font-medium text-gray-700">
+                        Google Cloud Project ID <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text"
+                           id="project-id"
+                           x-model="projectId"
+                           placeholder="my-project-123456"
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <p class="mt-1 text-xs text-gray-500">
+                        Znajdziesz go w <a href="https://console.cloud.google.com/" target="_blank" class="text-blue-600 hover:underline">Google Cloud Console</a>
+                    </p>
+                </div>
+
+                {{-- Service Account Key --}}
+                <div>
+                    <label for="service-key" class="block text-sm font-medium text-gray-700">
+                        Service Account Key (JSON)
+                        <span x-show="!hasExistingConfig" class="text-red-500">*</span>
+                        <span x-show="hasExistingConfig" class="text-gray-400 font-normal">(pozostaw puste, aby zachować obecny)</span>
+                    </label>
+                    <textarea id="service-key"
+                              x-model="serviceAccountKey"
+                              rows="4"
+                              placeholder='{"type": "service_account", "project_id": "...", ...}'
+                              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 font-mono text-sm"></textarea>
+                    <p class="mt-1 text-xs text-gray-500">
+                        Klucz jest szyfrowany i bezpiecznie przechowywany
+                    </p>
+                </div>
+
+                {{-- Region --}}
+                <div>
+                    <label for="region" class="block text-sm font-medium text-gray-700">
+                        Region <span class="text-red-500">*</span>
+                    </label>
+                    <select id="region"
+                            x-model="region"
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        <option value="europe-west1">Europe West 1 (Belgium) - Zalecany dla PL</option>
+                        <option value="europe-west4">Europe West 4 (Netherlands)</option>
+                        <option value="us-central1">US Central 1 (Iowa)</option>
+                        <option value="us-east4">US East 4 (Virginia)</option>
+                    </select>
+                </div>
+
+                {{-- Enable Toggle --}}
+                <div class="flex items-center">
+                    <input type="checkbox"
+                           id="enabled"
+                           x-model="enabled"
+                           class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                    <label for="enabled" class="ml-2 text-sm text-gray-700">
+                        Włącz interpretację snów przez Vertex AI
+                    </label>
+                </div>
+
+                {{-- Test Connection --}}
+                <div class="pt-4 border-t border-gray-200">
+                    <button type="button"
+                            @click="testConnection()"
+                            :disabled="!projectId || testing"
+                            class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50">
+                        <svg x-show="testing" class="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <i x-show="!testing" class="fa-solid fa-plug mr-2"></i>
+                        <span x-text="testing ? 'Testowanie...' : 'Testuj połączenie'"></span>
+                    </button>
+
+                    {{-- Test Result --}}
+                    <div x-show="testResult" x-transition class="mt-3">
+                        <div x-show="testResult?.success" class="flex items-center text-green-700 bg-green-50 rounded-md px-3 py-2">
+                            <i class="fa-solid fa-check-circle mr-2"></i>
+                            <span x-text="testResult?.message"></span>
+                        </div>
+                        <div x-show="!testResult?.success" class="flex items-center text-red-700 bg-red-50 rounded-md px-3 py-2">
+                            <i class="fa-solid fa-times-circle mr-2"></i>
+                            <span x-text="testResult?.message"></span>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Action Buttons --}}
+                <div class="flex flex-col sm:flex-row gap-3 pt-4">
+                    <button type="submit"
+                            :disabled="!isFormValid || saving"
+                            class="inline-flex items-center justify-center px-4 py-2 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <svg x-show="saving" class="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span x-text="saving ? 'Zapisywanie...' : 'Zapisz ustawienia'"></span>
+                    </button>
+
+                    <button x-show="hasExistingConfig"
+                            type="button"
+                            @click="showDeleteModal = true"
+                            class="inline-flex items-center justify-center px-4 py-2 bg-red-50 text-red-700 font-medium rounded-md hover:bg-red-100">
+                        <i class="fa-solid fa-trash mr-2"></i>
+                        Usuń konfigurację
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        {{-- Help Section --}}
+        <div class="bg-gray-50 rounded-lg p-6">
+            <h3 class="font-semibold text-gray-800 mb-3">Jak skonfigurować Vertex AI?</h3>
+            <ol class="text-sm text-gray-600 space-y-2 list-decimal list-inside">
+                <li>Utwórz projekt w <a href="https://console.cloud.google.com/" target="_blank" class="text-blue-600 hover:underline">Google Cloud Console</a></li>
+                <li>Włącz Vertex AI API w projekcie</li>
+                <li>Utwórz Service Account z rolą "Vertex AI User"</li>
+                <li>Wygeneruj klucz JSON dla Service Account</li>
+                <li>Wklej dane powyżej i zapisz</li>
+            </ol>
+            <p class="mt-3 text-xs text-gray-500">
+                <i class="fa-solid fa-info-circle mr-1"></i>
+                Google Cloud oferuje darmowy tier - sprawdź aktualne limity na stronie Google.
+            </p>
+        </div>
+
+        {{-- Delete Confirmation Modal --}}
+        <x-modal name="delete-vertex-config" title="Usuń konfigurację Vertex AI" maxWidth="md">
+            <p class="text-gray-600">
+                Czy na pewno chcesz usunąć konfigurację Vertex AI? System wróci do trybu podstawowego bez interpretacji snów.
+            </p>
+
+            <x-slot:footer>
+                <button @click="showDeleteModal = false"
+                        class="px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200">
+                    Anuluj
+                </button>
+                <button @click="deleteConfig()"
+                        class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700">
+                    Usuń konfigurację
+                </button>
+            </x-slot:footer>
+        </x-modal>
+    </div>
+</div>
+@endsection
+```
+
+---
+
+### 9.3 Banner na Dashboard - Zachęta do Vertex AI
+
+**Lokalizacja:** `resources/views/dashboard.blade.php` - na górze strony (przed formularzem)
+
+**Widoczność:** Tylko dla użytkowników bez skonfigurowanego Vertex AI
+
+**Warianty:**
+1. **Info Banner** - pierwszy raz / neutralny
+2. **Dismissible** - użytkownik może ukryć (zapisane w localStorage)
+
+**Blade Component:** `components/vertex-ai-promo-banner.blade.php`
+
+```blade
+@props(['hasVertexAi' => false])
+
+@if(!$hasVertexAi)
+<div x-data="{ dismissed: localStorage.getItem('vertex_ai_banner_dismissed') === 'true' }"
+     x-show="!dismissed"
+     x-transition:leave="transition ease-in duration-200"
+     x-transition:leave-start="opacity-100"
+     x-transition:leave-end="opacity-0"
+     class="mb-6 bg-gradient-to-r from-blue-600 via-purple-600 to-blue-600 rounded-xl p-4 md:p-6 text-white relative overflow-hidden">
+
+    {{-- Background Pattern --}}
+    <div class="absolute inset-0 opacity-10">
+        <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <pattern id="stars" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+                <circle cx="10" cy="10" r="1" fill="currentColor"/>
+            </pattern>
+            <rect width="100%" height="100%" fill="url(#stars)"/>
+        </svg>
+    </div>
+
+    {{-- Content --}}
+    <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="flex-1">
+            <div class="flex items-center gap-2 mb-2">
+                <i class="fa-solid fa-sparkles text-yellow-300"></i>
+                <h3 class="font-bold text-lg">Odblokuj pełną moc AI!</h3>
+            </div>
+            <p class="text-blue-100 text-sm md:text-base">
+                Skonfiguruj Vertex AI, aby uzyskać dokładniejsze interpretacje snów i bardziej spersonalizowane strategie kuponów.
+            </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <a href="/settings/vertex-ai"
+               class="inline-flex items-center px-4 py-2 bg-white text-blue-600 font-semibold rounded-lg hover:bg-blue-50 transition shadow-lg">
+                <i class="fa-solid fa-cog mr-2"></i>
+                Skonfiguruj
+            </a>
+            <button @click="dismissed = true; localStorage.setItem('vertex_ai_banner_dismissed', 'true')"
+                    class="p-2 text-blue-200 hover:text-white transition"
+                    aria-label="Zamknij baner">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+    </div>
+</div>
+@endif
+```
+
+**Użycie w Dashboard:**
+```blade
+@extends('layouts.app')
+
+@section('content')
+<div class="max-w-7xl mx-auto">
+    {{-- Vertex AI Promo Banner --}}
+    <x-vertex-ai-promo-banner :hasVertexAi="$user->hasVertexAiConfig()" />
+
+    {{-- Page Header --}}
+    <div class="mb-8">
+        ...
+    </div>
+    ...
+</div>
+@endsection
+```
+
+---
+
+### 9.4 Link w Profilu do Ustawień Vertex AI
+
+**Lokalizacja:** `resources/views/profile.blade.php` - nowa sekcja przed "Zarządzanie kontem"
+
+```blade
+{{-- Vertex AI Settings Link --}}
+<div class="mb-6 pb-6 border-b border-gray-200">
+    <h2 class="text-lg font-semibold text-gray-800 mb-4">Integracje</h2>
+
+    <a href="/settings/vertex-ai"
+       class="flex items-center justify-between p-4 bg-gray-50 hover:bg-gray-100 rounded-lg transition group">
+        <div class="flex items-center">
+            <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                <i class="fa-solid fa-cloud text-blue-600"></i>
+            </div>
+            <div>
+                <h3 class="font-medium text-gray-900">Vertex AI (Google Cloud)</h3>
+                <p class="text-sm text-gray-500">
+                    @if($user['has_vertex_ai'])
+                        <span class="text-green-600"><i class="fa-solid fa-check mr-1"></i>Skonfigurowane</span>
+                    @else
+                        Dokładniejsze interpretacje snów
+                    @endif
+                </p>
+            </div>
+        </div>
+        <i class="fa-solid fa-chevron-right text-gray-400 group-hover:text-gray-600"></i>
+    </a>
+</div>
+```
+
+---
+
+### 9.5 Aktualizacja Nawigacji
+
+**Bottom Nav** - Dodanie ikony ustawień (opcjonalnie, jeśli jest miejsce):
+- Można dodać "Ustawienia" jako 5. element lub zastąpić "Profil" dropdownem z opcjami
+
+**Top Nav** - Dropdown użytkownika:
+```blade
+<div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2">
+    <a href="/profile" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+        <i class="fa-solid fa-user mr-2 w-4"></i>Profil
+    </a>
+    <a href="/settings/vertex-ai" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+        <i class="fa-solid fa-cloud mr-2 w-4"></i>Ustawienia AI
+    </a>
+    <hr class="my-2">
+    <form action="/logout" method="POST">
+        @csrf
+        <button type="submit" class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+            <i class="fa-solid fa-sign-out-alt mr-2 w-4"></i>Wyloguj
+        </button>
+    </form>
+</div>
+```
+
+---
+
+### 9.6 API Endpoints dla Vertex AI Settings
+
+| Method | Endpoint | Opis |
+|--------|----------|------|
+| GET | `/api/settings/vertex-ai` | Pobierz aktualną konfigurację (bez klucza) |
+| PUT | `/api/settings/vertex-ai` | Zapisz/aktualizuj konfigurację |
+| DELETE | `/api/settings/vertex-ai` | Usuń konfigurację |
+| POST | `/api/settings/vertex-ai/test` | Testuj połączenie |
+
+**Response GET:**
+```json
+{
+  "data": {
+    "project_id": "my-project-123",
+    "region": "europe-west1",
+    "enabled": true,
+    "has_key": true,
+    "last_test_at": "2026-01-17T10:30:00Z",
+    "last_test_success": true
+  }
+}
+```
+
+**Request PUT:**
+```json
+{
+  "project_id": "my-project-123",
+  "service_account_key": "{...}", // opcjonalne przy aktualizacji
+  "region": "europe-west1",
+  "enabled": true
+}
+```
+
+**Response POST (test):**
+```json
+{
+  "success": true,
+  "message": "Połączenie z Vertex AI działa poprawnie",
+  "model_available": "gemini-1.5-pro"
+}
+```
+
+---
+
+### 9.7 Migracja Bazy Danych
+
+Tabela `user_settings` lub rozszerzenie `users`:
+
+```sql
+-- Opcja 1: Nowa tabela
+CREATE TABLE vertex_ai_configs (
+    id BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT UNSIGNED UNIQUE NOT NULL,
+    project_id VARCHAR(255) NOT NULL,
+    service_account_key_encrypted TEXT NOT NULL,
+    region VARCHAR(50) DEFAULT 'europe-west1',
+    enabled BOOLEAN DEFAULT TRUE,
+    last_test_at TIMESTAMP NULL,
+    last_test_success BOOLEAN NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Opcja 2: Kolumny w users (jeśli preferujesz)
+ALTER TABLE users ADD COLUMN vertex_ai_project_id VARCHAR(255) NULL;
+ALTER TABLE users ADD COLUMN vertex_ai_key_encrypted TEXT NULL;
+ALTER TABLE users ADD COLUMN vertex_ai_region VARCHAR(50) DEFAULT 'europe-west1';
+ALTER TABLE users ADD COLUMN vertex_ai_enabled BOOLEAN DEFAULT FALSE;
+```
+
+---
+
+### 9.8 Bezpieczeństwo
+
+1. **Szyfrowanie klucza:** Service Account Key musi być szyfrowany (Laravel Crypt)
+2. **Brak ekspozycji:** Klucz nigdy nie jest zwracany w GET response
+3. **Walidacja JSON:** Sprawdzenie poprawności struktury JSON klucza
+4. **Rate limiting:** Endpoint testowania połączenia: max 5 req/min
+5. **Audit log:** Logowanie zmian konfiguracji
+
+---
+
 **Status Dokumentu:** ✅ Kompletny - Gotowy do implementacji
 **Data Utworzenia:** 2026-01-17
-**Wersja:** 1.0
+**Data Aktualizacji:** 2026-01-17
+**Wersja:** 1.1
 **Autor:** Lead Frontend Architect

@@ -10,6 +10,7 @@ import './components/basketScroller';
 import './components/sessionHistory';
 import './components/sessionDetail';
 import './components/profileEditor';
+import vertexAiSettings from './components/vertexAiSettings';
 
 // Import stores
 import './stores/toasts';
@@ -20,6 +21,7 @@ Alpine.plugin(persist);
 
 // Register Alpine components
 Alpine.data('onboardingForm', onboardingForm);
+Alpine.data('vertexAiSettings', vertexAiSettings);
 
 // FAQ Accordion Component
 Alpine.data('faqAccordion', () => ({

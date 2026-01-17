@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\DrawController;
 use App\Http\Controllers\Api\PredictionSessionController;
 use App\Http\Controllers\Api\StatsController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\VertexAiSettingsController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -77,5 +78,13 @@ Route::middleware(['auth:sanctum', 'throttle:predict'])->group(
 Route::middleware(['auth:sanctum', 'throttle:delete-account'])->group(
     function (): void {
         Route::delete('/user', [UserController::class, 'destroy'])->name('api.user.destroy');
+    }
+);
+
+// Vertex AI - testowanie połączenia (ograniczony rate limit: 5 req/min)
+Route::middleware(['auth:sanctum', 'throttle:5,1'])->group(
+    function (): void {
+        Route::post('/settings/vertex-ai/test', [VertexAiSettingsController::class, 'testConnection'])
+            ->name('api.settings.vertex-ai.test');
     }
 );

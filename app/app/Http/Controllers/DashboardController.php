@@ -15,12 +15,15 @@ class DashboardController extends Controller
      */
     public function index(Request $request): View
     {
+        $user = $request->user();
+
         return view('dashboard', [
-            'user' => $request->user(),
+            'user' => $user,
             'minBudget' => 7.50, // Minimum 3 coupons × 2.50 PLN
             'couponPrice' => 2.50,
             'today' => now()->toDateString(),
             'maxDate' => now()->addDays(7)->toDateString(),
+            'hasVertexAi' => $user->hasVertexAiConfigured(),
         ]);
     }
 }
