@@ -324,8 +324,8 @@
     {{-- Final CTA --}}
     <section class="py-20" style="background: linear-gradient(to right, #654FBD, #4F3E94);">
         <div class="container mx-auto px-4 max-w-4xl text-center">
-            <h2 class="text-3xl md:text-4xl font-bold text-white mb-6">
-                Gotowy na Inteligentną Strategię?
+            <h2 class="text-3xl md:text-4xl font-bold mb-6" style="color: #fff;">
+                Gotowy na <span style="color: #F59E0B; text-shadow: 0 2px 10px rgba(0,0,0,0.3);">Inteligentną Strategię?</span>
             </h2>
             <p class="text-xl mb-8" style="color: rgba(255, 255, 255, 0.9);">
                 Dołącz do {{ $userCount > 0 ? number_format($userCount) : 'wielu' }}+ użytkowników już dziś
