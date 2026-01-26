@@ -203,12 +203,13 @@ jobs:
     name: Post Test Results
     runs-on: ubuntu-latest
     needs: [unit-test, e2e-test]
-    if: always() && github.event_name == 'pull_request'
+    if: always()
     permissions:
       pull-requests: write
 
     steps:
       - name: Post PR Comment
+        if: github.event_name == 'pull_request'
         uses: actions/github-script@v8
         with:
           script: |
@@ -264,3 +265,10 @@ jobs:
                 body: comment
               });
             }
+
+      - name: Print Test Summary
+        if: github.event_name == 'push'
+        run: |
+          echo "## Test Results Summary"
+          echo "✅ Unit Tests: ${{ needs.unit-test.result }}"
+          echo "✅ E2E Tests: ${{ needs.e2e-test.result }}"
