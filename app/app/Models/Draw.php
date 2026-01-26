@@ -49,7 +49,6 @@ class Draw extends Model
     /**
      * Pobiera najnowsze losowania (domyślnie 30 dla ML).
      *
-     * @param int $limit
      * @return \Illuminate\Database\Eloquent\Collection<int, Draw>
      */
     public static function getRecent(int $limit = 30): \Illuminate\Database\Eloquent\Collection

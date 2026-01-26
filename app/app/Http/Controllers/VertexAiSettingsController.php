@@ -104,12 +104,12 @@ class VertexAiSettingsController extends Controller
             'region' => [
                 'required',
                 'string',
-                'in:' . implode(',', array_keys(self::REGIONS)),
+                'in:'.implode(',', array_keys(self::REGIONS)),
             ],
             'model_id' => [
                 'required',
                 'string',
-                'in:' . implode(',', array_keys(self::MODELS)),
+                'in:'.implode(',', array_keys(self::MODELS)),
             ],
             'enabled' => [
                 'boolean',
@@ -262,7 +262,7 @@ class VertexAiSettingsController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Nie udało się połączyć z Vertex AI: ' . $e->getMessage(),
+                'message' => 'Nie udało się połączyć z Vertex AI: '.$e->getMessage(),
             ], 500);
         }
     }

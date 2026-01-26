@@ -10,9 +10,9 @@ namespace App\DTOs;
 readonly class DreamInterpretationResult
 {
     /**
-     * @param array<int> $numbers 5 wybranych liczb
-     * @param string $explanation Jednozdaniowe wyjaśnienie
-     * @param bool $fromCache Czy wynik pochodzi z cache'u
+     * @param  array<int>  $numbers  5 wybranych liczb
+     * @param  string  $explanation  Jednozdaniowe wyjaśnienie
+     * @param  bool  $fromCache  Czy wynik pochodzi z cache'u
      */
     public function __construct(
         public array $numbers,
@@ -23,7 +23,7 @@ readonly class DreamInterpretationResult
     /**
      * Tworzy instancję z odpowiedzi Gemini.
      *
-     * @param array{numbers: array<int>, explanation: string} $response
+     * @param  array{numbers: array<int>, explanation: string}  $response
      */
     public static function fromGeminiResponse(array $response, bool $fromCache = false): self
     {
@@ -37,7 +37,7 @@ readonly class DreamInterpretationResult
     /**
      * Tworzy fallback - top 5 liczb z ML gdy Gemini jest niedostępny.
      *
-     * @param array<int> $topMLNumbers
+     * @param  array<int>  $topMLNumbers
      */
     public static function fallbackFromML(array $topMLNumbers): self
     {

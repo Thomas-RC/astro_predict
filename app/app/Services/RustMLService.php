@@ -36,9 +36,9 @@ class RustMLService
     /**
      * Wykonuje predykcję dla danego losowania.
      *
-     * @param Collection<int, Draw> $recentDraws Ostatnie losowania (domyślnie 30)
-     * @param Carbon $targetDate Data docelowego losowania
-     * @param string $slot Slot czasowy (afternoon|evening)
+     * @param  Collection<int, Draw>  $recentDraws  Ostatnie losowania (domyślnie 30)
+     * @param  Carbon  $targetDate  Data docelowego losowania
+     * @param  string  $slot  Slot czasowy (afternoon|evening)
      *
      * @throws MLServiceUnavailableException
      */
@@ -92,13 +92,13 @@ class RustMLService
             'slot' => $slot,
         ]);
 
-        throw $lastException ?? new MLServiceUnavailableException();
+        throw $lastException ?? new MLServiceUnavailableException;
     }
 
     /**
      * Buduje payload dla żądania do serwisu ML.
      *
-     * @param Collection<int, Draw> $recentDraws
+     * @param  Collection<int, Draw>  $recentDraws
      * @return array<string, mixed>
      */
     private function buildPayload(Collection $recentDraws, Carbon $targetDate, string $slot): array

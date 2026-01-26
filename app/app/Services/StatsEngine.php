@@ -25,7 +25,7 @@ class StatsEngine
     /**
      * Pobiera "zimne" liczby - te które dawno nie wypadły.
      *
-     * @param int $count Ile liczb zwrócić
+     * @param  int  $count  Ile liczb zwrócić
      * @return array<int> Tablica zimnych liczb
      */
     public function getColdNumbers(int $count = 20): array
@@ -41,7 +41,7 @@ class StatsEngine
     /**
      * Pobiera "gorące" liczby - te które często wypadają.
      *
-     * @param int $count Ile liczb zwrócić
+     * @param  int  $count  Ile liczb zwrócić
      * @return array<int>
      */
     public function getHotNumbers(int $count = 20): array
@@ -82,7 +82,7 @@ class StatsEngine
     /**
      * Generuje zestawy liczb dla strategii SHADOW.
      *
-     * @param int $count Ile zestawów wygenerować
+     * @param  int  $count  Ile zestawów wygenerować
      * @return Collection<int, array<int>> Kolekcja zestawów (każdy po 5 liczb)
      */
     public function generateShadowSets(int $count): Collection
@@ -104,7 +104,7 @@ class StatsEngine
     /**
      * Oblicza statystyki dla konkretnego losowania.
      *
-     * @param array<int> $numbers
+     * @param  array<int>  $numbers
      * @return array{hot_numbers: array<int>, cold_numbers: array<int>, avg_sum: float, actual_sum: int}
      */
     public function analyzeDrawNumbers(array $numbers): array

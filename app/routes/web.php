@@ -1,16 +1,16 @@
 <?php
 
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\GoogleAuthController;
-use App\Http\Controllers\WelcomeController;
-use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DrawController;
+use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\HistoryController;
+use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StatsController;
-use App\Http\Controllers\DrawController;
 use App\Http\Controllers\VertexAiSettingsController;
+use App\Http\Controllers\WelcomeController;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 // Public routes (no auth required)
 Route::get('/draws', [DrawController::class, 'index'])
@@ -72,6 +72,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Auth::guard('web')->logout();
         request()->session()->invalidate();
         request()->session()->regenerateToken();
+
         return redirect('/');
     })->name('logout');
 });

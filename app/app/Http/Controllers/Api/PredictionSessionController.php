@@ -29,7 +29,6 @@ use Illuminate\Http\Response;
  */
 class PredictionSessionController extends Controller
 {
-
     /**
      * Pobiera listę sesji predykcji użytkownika.
      *

@@ -43,7 +43,7 @@ return [
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
-        'redirect' => env('GOOGLE_REDIRECT_URI')
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
 
     /*
@@ -56,7 +56,7 @@ return [
     */
     'ml' => [
         'url' => env('ML_SERVICE_URL', 'http://ml:3000'),
-        'timeout' => env('ML_SERVICE_TIMEOUT', 5000)
+        'timeout' => env('ML_SERVICE_TIMEOUT', 5000),
     ],
 
     /*
@@ -71,7 +71,7 @@ return [
         'project_id' => env('GOOGLE_CLOUD_PROJECT'),
         'location' => env('VERTEX_AI_LOCATION', 'us-central1'),
         'model' => env('VERTEX_AI_MODEL', 'gemini-1.5-flash'),
-        'credentials_path' => env('GOOGLE_APPLICATION_CREDENTIALS')
+        'credentials_path' => env('GOOGLE_APPLICATION_CREDENTIALS'),
     ],
 
     /*
@@ -83,7 +83,7 @@ return [
     |
     */
     'internal' => [
-        'secret' => env('INTERNAL_API_SECRET')
+        'secret' => env('INTERNAL_API_SECRET'),
     ],
 
 ];

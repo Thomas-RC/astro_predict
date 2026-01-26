@@ -10,8 +10,8 @@ namespace App\DTOs;
 readonly class MLPredictionResult
 {
     /**
-     * @param array<int, float> $scores Tablica 80 floatów (prawdopodobieństwa dla liczb 1-80)
-     * @param float $inferenceTimeMs Czas inferencji w milisekundach
+     * @param  array<int, float>  $scores  Tablica 80 floatów (prawdopodobieństwa dla liczb 1-80)
+     * @param  float  $inferenceTimeMs  Czas inferencji w milisekundach
      */
     public function __construct(
         public array $scores,
@@ -21,7 +21,7 @@ readonly class MLPredictionResult
     /**
      * Tworzy instancję z odpowiedzi JSON serwisu ML.
      *
-     * @param array{scores: array<int, float>, inference_time_ms: float} $response
+     * @param  array{scores: array<int, float>, inference_time_ms: float}  $response
      */
     public static function fromResponse(array $response): self
     {
@@ -34,7 +34,6 @@ readonly class MLPredictionResult
     /**
      * Pobiera top N liczb z najwyższym prawdopodobieństwem.
      *
-     * @param int $count
      * @return array<int> Tablica numerów (1-80)
      */
     public function getTopNumbers(int $count = 20): array
@@ -52,7 +51,7 @@ readonly class MLPredictionResult
     /**
      * Pobiera średnie prawdopodobieństwo dla zestawu liczb.
      *
-     * @param array<int> $numbers
+     * @param  array<int>  $numbers
      */
     public function getAverageConfidence(array $numbers): float
     {

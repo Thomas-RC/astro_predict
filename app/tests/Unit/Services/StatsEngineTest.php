@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
-use App\Services\StatsEngine;
 use App\Models\Draw;
-use Illuminate\Support\Collection;
+use App\Services\StatsEngine;
 use Mockery;
-use Tests\TestCase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 /**
  * Unit tests for StatsEngine
@@ -31,7 +30,7 @@ class StatsEngineTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->engine = new StatsEngine();
+        $this->engine = new StatsEngine;
     }
 
     protected function tearDown(): void
@@ -49,11 +48,11 @@ class StatsEngineTest extends TestCase
     {
         // Mock Draw model as alias
         $draws = collect([
-            (object)['numbers' => [1, 2, 3, 4, 5]],
-            (object)['numbers' => [1, 2, 3, 6, 7]],
+            (object) ['numbers' => [1, 2, 3, 4, 5]],
+            (object) ['numbers' => [1, 2, 3, 6, 7]],
         ]);
 
-        $this->mock('alias:' . Draw::class, function ($mock) use ($draws) {
+        $this->mock('alias:'.Draw::class, function ($mock) use ($draws) {
             $mock->shouldReceive('query')->andReturnSelf();
             $mock->shouldReceive('where')->andReturnSelf();
             $mock->shouldReceive('get')->andReturn($draws);
@@ -68,11 +67,11 @@ class StatsEngineTest extends TestCase
     public function it_returns_hot_numbers_in_correct_count(): void
     {
         $draws = collect([
-            (object)['numbers' => [1, 2, 3, 4, 5]],
-            (object)['numbers' => [1, 2, 3, 6, 7]],
+            (object) ['numbers' => [1, 2, 3, 4, 5]],
+            (object) ['numbers' => [1, 2, 3, 6, 7]],
         ]);
 
-        $this->mock('alias:' . Draw::class, function ($mock) use ($draws) {
+        $this->mock('alias:'.Draw::class, function ($mock) use ($draws) {
             $mock->shouldReceive('query')->andReturnSelf();
             $mock->shouldReceive('where')->andReturnSelf();
             $mock->shouldReceive('get')->andReturn($draws);
@@ -91,10 +90,10 @@ class StatsEngineTest extends TestCase
     public function it_generates_shadow_sets_with_correct_count(): void
     {
         $draws = collect([
-            (object)['numbers' => [1, 2, 3, 4, 5]],
+            (object) ['numbers' => [1, 2, 3, 4, 5]],
         ]);
 
-        $this->mock('alias:' . Draw::class, function ($mock) use ($draws) {
+        $this->mock('alias:'.Draw::class, function ($mock) use ($draws) {
             $mock->shouldReceive('query')->andReturnSelf();
             $mock->shouldReceive('where')->andReturnSelf();
             $mock->shouldReceive('get')->andReturn($draws);
@@ -109,10 +108,10 @@ class StatsEngineTest extends TestCase
     public function it_generates_shadow_sets_with_5_numbers_each(): void
     {
         $draws = collect([
-            (object)['numbers' => [1, 2, 3, 4, 5]],
+            (object) ['numbers' => [1, 2, 3, 4, 5]],
         ]);
 
-        $this->mock('alias:' . Draw::class, function ($mock) use ($draws) {
+        $this->mock('alias:'.Draw::class, function ($mock) use ($draws) {
             $mock->shouldReceive('query')->andReturnSelf();
             $mock->shouldReceive('where')->andReturnSelf();
             $mock->shouldReceive('get')->andReturn($draws);
@@ -129,10 +128,10 @@ class StatsEngineTest extends TestCase
     public function it_returns_numbers_in_valid_range(): void
     {
         $draws = collect([
-            (object)['numbers' => [1, 2, 3, 4, 5]],
+            (object) ['numbers' => [1, 2, 3, 4, 5]],
         ]);
 
-        $this->mock('alias:' . Draw::class, function ($mock) use ($draws) {
+        $this->mock('alias:'.Draw::class, function ($mock) use ($draws) {
             $mock->shouldReceive('query')->andReturnSelf();
             $mock->shouldReceive('where')->andReturnSelf();
             $mock->shouldReceive('get')->andReturn($draws);
@@ -151,12 +150,12 @@ class StatsEngineTest extends TestCase
     {
         // Number 1 appears 3 times (hottest)
         $draws = collect([
-            (object)['numbers' => [1, 2, 3, 4, 5]],
-            (object)['numbers' => [1, 6, 7, 8, 9]],
-            (object)['numbers' => [1, 10, 11, 12, 13]],
+            (object) ['numbers' => [1, 2, 3, 4, 5]],
+            (object) ['numbers' => [1, 6, 7, 8, 9]],
+            (object) ['numbers' => [1, 10, 11, 12, 13]],
         ]);
 
-        $this->mock('alias:' . Draw::class, function ($mock) use ($draws) {
+        $this->mock('alias:'.Draw::class, function ($mock) use ($draws) {
             $mock->shouldReceive('query')->andReturnSelf();
             $mock->shouldReceive('where')->andReturnSelf();
             $mock->shouldReceive('get')->andReturn($draws);
@@ -177,7 +176,7 @@ class StatsEngineTest extends TestCase
     {
         $draws = collect([]);
 
-        $this->mock('alias:' . Draw::class, function ($mock) use ($draws) {
+        $this->mock('alias:'.Draw::class, function ($mock) use ($draws) {
             $mock->shouldReceive('query')->andReturnSelf();
             $mock->shouldReceive('where')->andReturnSelf();
             $mock->shouldReceive('get')->andReturn($draws);
@@ -196,11 +195,11 @@ class StatsEngineTest extends TestCase
     public function it_calculates_frequency_correctly(): void
     {
         $draws = collect([
-            (object)['numbers' => [1, 2, 3, 4, 5]],
-            (object)['numbers' => [1, 2, 6, 7, 8]],
+            (object) ['numbers' => [1, 2, 3, 4, 5]],
+            (object) ['numbers' => [1, 2, 6, 7, 8]],
         ]);
 
-        $this->mock('alias:' . Draw::class, function ($mock) use ($draws) {
+        $this->mock('alias:'.Draw::class, function ($mock) use ($draws) {
             $mock->shouldReceive('query')->andReturnSelf();
             $mock->shouldReceive('where')->andReturnSelf();
             $mock->shouldReceive('get')->andReturn($draws);
@@ -219,7 +218,7 @@ class StatsEngineTest extends TestCase
     {
         $draws = collect([]);
 
-        $this->mock('alias:' . Draw::class, function ($mock) use ($draws) {
+        $this->mock('alias:'.Draw::class, function ($mock) use ($draws) {
             $mock->shouldReceive('query')->andReturnSelf();
             $mock->shouldReceive('where')->andReturnSelf();
             $mock->shouldReceive('get')->andReturn($draws);
@@ -241,11 +240,11 @@ class StatsEngineTest extends TestCase
     public function it_analyzes_draw_numbers_correctly(): void
     {
         $draws = collect([
-            (object)['numbers' => [1, 2, 3, 4, 5]],
-            (object)['numbers' => [1, 2, 3, 4, 5]],
+            (object) ['numbers' => [1, 2, 3, 4, 5]],
+            (object) ['numbers' => [1, 2, 3, 4, 5]],
         ]);
 
-        $this->mock('alias:' . Draw::class, function ($mock) use ($draws) {
+        $this->mock('alias:'.Draw::class, function ($mock) use ($draws) {
             $mock->shouldReceive('query')->andReturnSelf();
             $mock->shouldReceive('where')->andReturnSelf();
             $mock->shouldReceive('get')->andReturn($draws);
@@ -255,7 +254,7 @@ class StatsEngineTest extends TestCase
         \DB::shouldReceive('table')->with('draws')->andReturnSelf();
         \DB::shouldReceive('where')->andReturnSelf();
         \DB::shouldReceive('selectRaw')->andReturnSelf();
-        \DB::shouldReceive('first')->andReturn((object)['avg_sum' => 200.0]);
+        \DB::shouldReceive('first')->andReturn((object) ['avg_sum' => 200.0]);
 
         $analysis = $this->engine->analyzeDrawNumbers([1, 2, 3, 4, 5]);
 
@@ -271,10 +270,10 @@ class StatsEngineTest extends TestCase
     public function it_returns_sorted_sets(): void
     {
         $draws = collect([
-            (object)['numbers' => [1, 2, 3, 4, 5]],
+            (object) ['numbers' => [1, 2, 3, 4, 5]],
         ]);
 
-        $this->mock('alias:' . Draw::class, function ($mock) use ($draws) {
+        $this->mock('alias:'.Draw::class, function ($mock) use ($draws) {
             $mock->shouldReceive('query')->andReturnSelf();
             $mock->shouldReceive('where')->andReturnSelf();
             $mock->shouldReceive('get')->andReturn($draws);

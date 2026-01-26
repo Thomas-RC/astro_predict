@@ -39,9 +39,9 @@ class VertexAIService
     /**
      * Interpretuje sen i wybiera liczby loteryjne.
      *
-     * @param string $dreamText Opis snu użytkownika
-     * @param array<int> $topMLNumbers Top 20 liczb z ML
-     * @param string $promptHash Hash do cache'owania
+     * @param  string  $dreamText  Opis snu użytkownika
+     * @param  array<int>  $topMLNumbers  Top 20 liczb z ML
+     * @param  string  $promptHash  Hash do cache'owania
      *
      * @throws GeminiUnavailableException
      */
@@ -89,7 +89,7 @@ class VertexAIService
     /**
      * Wywołuje API Gemini.
      *
-     * @param array<int> $topMLNumbers
+     * @param  array<int>  $topMLNumbers
      * @return array{numbers: array<int>, explanation: string}
      */
     private function callGeminiAPI(string $dreamText, array $topMLNumbers): array
@@ -164,16 +164,17 @@ class VertexAIService
     /**
      * Generuje kombinacje CORE bez tekstu snu - AI analizuje top-20 ML.
      *
-     * @param array<int> $topMLNumbers Top 20 liczb z ML
-     * @param int $count Ile kombinacji wygenerować
-     * @param string $sessionHash Hash sesji do cache'owania
+     * @param  array<int>  $topMLNumbers  Top 20 liczb z ML
+     * @param  int  $count  Ile kombinacji wygenerować
+     * @param  string  $sessionHash  Hash sesji do cache'owania
      * @return array<DreamInterpretationResult>
+     *
      * @throws GeminiUnavailableException
      */
     public function generateCoreCombinations(array $topMLNumbers, int $count, string $sessionHash): array
     {
         $results = [];
-        
+
         for ($i = 0; $i < $count; $i++) {
             $cacheKey = "gemini:core:{$sessionHash}:{$i}";
             $cached = Cache::get($cacheKey);
@@ -181,15 +182,16 @@ class VertexAIService
             if ($cached !== null) {
                 Log::debug('Gemini core combination from cache', ['hash' => $sessionHash, 'index' => $i]);
                 $results[] = DreamInterpretationResult::fromGeminiResponse($cached, fromCache: true);
+
                 continue;
             }
 
             try {
                 $response = $this->callGeminiAPICore($topMLNumbers, $i);
-                
+
                 // Zapisz do cache
                 Cache::put($cacheKey, $response, now()->addDays(self::CACHE_TTL_DAYS));
-                
+
                 $results[] = DreamInterpretationResult::fromGeminiResponse($response);
             } catch (\Exception $e) {
                 Log::warning('Failed to generate core combination', [
@@ -207,8 +209,8 @@ class VertexAIService
     /**
      * Wywołuje API Gemini dla kombinacji CORE (bez snu).
      *
-     * @param array<int> $topMLNumbers
-     * @param int $variationIndex Indeks wariacji (dla różnorodności)
+     * @param  array<int>  $topMLNumbers
+     * @param  int  $variationIndex  Indeks wariacji (dla różnorodności)
      * @return array{numbers: array<int>, explanation: string}
      */
     private function callGeminiAPICore(array $topMLNumbers, int $variationIndex): array
@@ -282,8 +284,8 @@ class VertexAIService
     /**
      * Buduje prompt dla Gemini (kombinacje CORE bez snu).
      *
-     * @param array<int> $topMLNumbers
-     * @param int $variationIndex Indeks wariacji
+     * @param  array<int>  $topMLNumbers
+     * @param  int  $variationIndex  Indeks wariacji
      */
     private function buildCorePrompt(array $topMLNumbers, int $variationIndex): string
     {
@@ -312,7 +314,7 @@ PROMPT;
     /**
      * Buduje prompt dla Gemini (z tekstem snu).
      *
-     * @param array<int> $topMLNumbers
+     * @param  array<int>  $topMLNumbers
      */
     private function buildPrompt(string $dreamText, array $topMLNumbers): string
     {
@@ -357,6 +359,7 @@ PROMPT;
                 $this->credentials = $this->createCredentialsFromJson($keyJson);
                 $httpHandler = HttpHandlerFactory::build();
                 $token = $this->credentials->fetchAuthToken($httpHandler);
+
                 return $token['access_token'];
             }
         }
@@ -386,7 +389,7 @@ PROMPT;
         try {
             $httpHandler = HttpHandlerFactory::build();
             $token = $this->credentials->fetchAuthToken($httpHandler);
-            
+
             if (! isset($token['access_token'])) {
                 throw new \RuntimeException('Brak access_token w odpowiedzi z Google OAuth2');
             }
@@ -397,7 +400,7 @@ PROMPT;
                 'error' => $e->getMessage(),
                 'project_id' => $this->projectId,
             ]);
-            throw new \RuntimeException('Nie udało się uzyskać tokenu dostępu do Vertex AI: ' . $e->getMessage());
+            throw new \RuntimeException('Nie udało się uzyskać tokenu dostępu do Vertex AI: '.$e->getMessage());
         }
     }
 
@@ -411,7 +414,7 @@ PROMPT;
         $credentials = json_decode($keyJson, true);
 
         if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new \RuntimeException('Nieprawidłowy format JSON credentials: ' . json_last_error_msg());
+            throw new \RuntimeException('Nieprawidłowy format JSON credentials: '.json_last_error_msg());
         }
 
         if (! isset($credentials['type']) || $credentials['type'] !== 'service_account') {

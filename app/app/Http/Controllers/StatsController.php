@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
-use App\Models\User;
 
 /**
  * Kontroler statystyk użytkownika.
@@ -30,7 +30,7 @@ class StatsController extends Controller
             $stats = Cache::remember(
                 "user_stats_{$user->id}",
                 now()->addMinutes(5),
-                fn() => $this->calculateUserStats($user)
+                fn () => $this->calculateUserStats($user)
             );
 
             return view('stats', [
@@ -75,7 +75,7 @@ class StatsController extends Controller
             ->get();
 
         $totalSessions = $sessions->count();
-        $totalCoupons = $sessions->sum(fn($s) => $s->coupons->count());
+        $totalCoupons = $sessions->sum(fn ($s) => $s->coupons->count());
 
         // Agregacja per strategia
         $byStrategy = [];

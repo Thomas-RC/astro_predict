@@ -41,8 +41,8 @@ class NumerologyService
     /**
      * Generuje zestawy liczb dla strategii ASTRO.
      *
-     * @param User $user Użytkownik z datą urodzenia
-     * @param int $count Ile zestawów wygenerować
+     * @param  User  $user  Użytkownik z datą urodzenia
+     * @param  int  $count  Ile zestawów wygenerować
      * @return Collection<int, array<int>>
      */
     public function generateAstroSets(User $user, int $count): Collection
@@ -98,8 +98,8 @@ class NumerologyService
     /**
      * Generuje pojedynczy zestaw 5 liczb.
      *
-     * @param array<int> $luckyNumbers
-     * @param int $setIndex Indeks zestawu (dla różnorodności)
+     * @param  array<int>  $luckyNumbers
+     * @param  int  $setIndex  Indeks zestawu (dla różnorodności)
      * @return array<int>
      */
     private function generateSingleSet(array $luckyNumbers, ?int $lifePathNumber, int $setIndex): array
@@ -156,7 +156,6 @@ class NumerologyService
      * The Life Path Number is calculated by reducing the birth date
      * to a single digit (1-9) or master number (11, 22, 33)
      *
-     * @param Carbon|string $birthDate
      * @return int Life Path Number (1-9, 11, 22, or 33)
      */
     public function calculateLifePathNumber(Carbon|string $birthDate): int
@@ -185,7 +184,6 @@ class NumerologyService
     /**
      * Get Zodiac Sign from birth date
      *
-     * @param Carbon|string $birthDate
      * @return string Zodiac sign name in Polish
      */
     public function getZodiacSign(Carbon|string $birthDate): string
@@ -216,9 +214,6 @@ class NumerologyService
 
     /**
      * Reduce a number to single digit (1-9) or master number (11, 22, 33)
-     *
-     * @param int $number
-     * @return int
      */
     private function reduceToSingleDigit(int $number): int
     {
@@ -237,9 +232,6 @@ class NumerologyService
 
     /**
      * Get complete numerology profile for a user
-     *
-     * @param Carbon|string $birthDate
-     * @return array
      */
     public function getProfile(Carbon|string $birthDate): array
     {

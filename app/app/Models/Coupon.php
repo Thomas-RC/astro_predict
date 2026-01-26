@@ -104,7 +104,7 @@ class Coupon extends Model
     /**
      * Weryfikuje kupon względem wyników losowania.
      *
-     * @param array<int> $drawnNumbers
+     * @param  array<int>  $drawnNumbers
      */
     public function verify(array $drawnNumbers): void
     {

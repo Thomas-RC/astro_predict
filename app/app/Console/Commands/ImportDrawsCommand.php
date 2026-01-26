@@ -8,8 +8,8 @@ use App\Models\Draw;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
 
-class ImportDrawsCommand extends Command {
-
+class ImportDrawsCommand extends Command
+{
     protected $signature = 'draws:import
                             {--source=mbnet : Source of draws data (mbnet)}
                             {--fresh : Drop all existing draws before import}';
@@ -18,7 +18,8 @@ class ImportDrawsCommand extends Command {
 
     private const MBNET_URL = 'http://www.mbnet.com.pl/ml.txt';
 
-    public function handle(): int {
+    public function handle(): int
+    {
         $source = $this->option('source');
 
         if ($this->option('fresh')) {
@@ -36,12 +37,13 @@ class ImportDrawsCommand extends Command {
         return self::FAILURE;
     }
 
-    private function importFromMbnet(): int {
+    private function importFromMbnet(): int
+    {
         $this->info('Fetching draws from mbnet.com.pl...');
 
         $response = Http::timeout(60)->get(self::MBNET_URL);
 
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             $this->error('Failed to fetch data from mbnet');
 
             return self::FAILURE;
@@ -87,7 +89,7 @@ class ImportDrawsCommand extends Command {
                 [
                     'draw_date' => $parsed['date'],
                     'time_slot' => $parsed['time_slot'],
-                    'numbers' => $parsed['numbers']
+                    'numbers' => $parsed['numbers'],
                 ]
             );
 
@@ -106,11 +108,12 @@ class ImportDrawsCommand extends Command {
     /**
      * Parse mbnet line format: "1. 18.03.1996 4,9,10,16,21,22,23,26,27,34,35,41,42,48,62,66,68,73,76,78"
      *
-     * @param array<string, int> $dateDrawCount Track how many draws already processed for each date
+     * @param  array<string, int>  $dateDrawCount  Track how many draws already processed for each date
      * @return array{date: string, time_slot: string, numbers: array<int>}|null
      */
-    private function parseMbnetLine(string $line, array $dateDrawCount): ?array {
-        if (!preg_match('/^\d+\.\s+(\d{2})\.(\d{2})\.(\d{4})\s+(.+)$/', trim($line), $matches)) {
+    private function parseMbnetLine(string $line, array $dateDrawCount): ?array
+    {
+        if (! preg_match('/^\d+\.\s+(\d{2})\.(\d{2})\.(\d{4})\s+(.+)$/', trim($line), $matches)) {
             return null;
         }
 
@@ -133,8 +136,7 @@ class ImportDrawsCommand extends Command {
         return [
             'date' => $date,
             'time_slot' => $timeSlot,
-            'numbers' => $allNumbers
+            'numbers' => $allNumbers,
         ];
     }
-
 }

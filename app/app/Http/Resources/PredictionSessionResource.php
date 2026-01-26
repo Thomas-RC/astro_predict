@@ -52,7 +52,7 @@ class PredictionSessionResource extends JsonResource
     /**
      * Formatuje koszyk strategii.
      *
-     * @param \Illuminate\Support\Collection<int, Coupon> $coupons
+     * @param  \Illuminate\Support\Collection<int, Coupon>  $coupons
      * @return array<string, mixed>
      */
     private function formatBasket($coupons, string $strategy): array
@@ -100,24 +100,24 @@ class PredictionSessionResource extends JsonResource
         // Jeśli jest wyjaśnienie z interpretacji snu
         if (isset($this->gemini_response['explanation'])) {
             $dreamExplanation = $this->gemini_response['explanation'];
-            
+
             // Sprawdź ile kuponów CORE zostało wygenerowanych przez AI
             $coreCoupons = $this->coupons->where('strategy', 'core');
             $totalCore = $coreCoupons->count();
-            
+
             if ($totalCore > 1) {
                 return "{$dreamExplanation} Dodatkowo wygenerowano kombinacje AI na podstawie analizy statystycznej top-20 liczb ML oraz kombinacje czysto statystyczne.";
             }
-            
+
             return $dreamExplanation;
         }
-        
+
         // Sprawdź czy są kupony CORE (mogą być z AI bez snu)
         $coreCoupons = $this->coupons->where('strategy', 'core');
         if ($coreCoupons->isNotEmpty()) {
             return 'Kombinacje wygenerowane przez AI na podstawie analizy statystycznej top-20 liczb ML oraz kombinacje czysto statystyczne.';
         }
-        
+
         return 'Na podstawie analizy ML.';
     }
 

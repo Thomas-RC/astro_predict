@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
+use App\Services\NumerologyService;
 use App\Services\PredictionOrchestrator;
 use App\Services\RustMLService;
 use App\Services\StatsEngine;
-use App\Services\NumerologyService;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
-use PHPUnit\Framework\Attributes\Test;
 
 /**
  * Unit tests for PredictionOrchestrator
@@ -45,8 +45,6 @@ class PredictionOrchestratorTest extends TestCase
     /**
      * Helper method to invoke private calculateAllocation method using Reflection.
      *
-     * @param float $budget
-     * @param bool $hasVertexAi
      * @return array{core: int, shadow: int, astro: int}
      */
     private function invokeCalculateAllocation(float $budget, bool $hasVertexAi): array

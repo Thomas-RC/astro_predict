@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\DTOs\DreamInterpretationResult;
 use App\DTOs\MLPredictionResult;
 use App\Exceptions\GeminiUnavailableException;
 use App\Exceptions\MLServiceUnavailableException;
@@ -138,7 +137,7 @@ class PredictionOrchestrator
             if ($allocation['core'] > 0 && $hasVertexAi) {
                 $aiAvailable = $this->generateCoreCoupons($user, $session, $mlResult, $dreamText, $allocation['core']);
             }
-            
+
             $this->generateShadowCoupons($session, $allocation['shadow'], $targetDate, $targetSlot);
             $this->generateAstroCoupons($session, $user, $allocation['astro'], $targetDate, $targetSlot);
 
@@ -152,7 +151,7 @@ class PredictionOrchestrator
     /**
      * Oblicza ile kuponów na każdą strategię.
      *
-     * @param bool $hasVertexAi Czy użytkownik ma skonfigurowane VertexAI
+     * @param  bool  $hasVertexAi  Czy użytkownik ma skonfigurowane VertexAI
      * @return array{core: int, shadow: int, astro: int}
      */
     private function calculateAllocation(float $budget, bool $hasVertexAi): array
@@ -201,7 +200,7 @@ class PredictionOrchestrator
         string $targetSlot,
         MLPredictionResult $mlResult
     ): PredictionSession {
-        $session = new PredictionSession();
+        $session = new PredictionSession;
         $session->user_id = $user->id;
         $session->dream_text = $dreamText;
         $session->budget = $budget;
@@ -216,7 +215,7 @@ class PredictionOrchestrator
 
     /**
      * Generuje kupony strategii CORE (ML + AI).
-     * 
+     *
      * Strategia:
      * - 30-50% kuponów generowanych przez AI
      * - Jeśli jest sen: pierwszy kupon z interpretacji snu
@@ -245,6 +244,7 @@ class PredictionOrchestrator
         if ($vertexAI === null) {
             // Brak VertexAI - wszystkie kupony z ML
             $this->generateMLCoupons($session, $mlResult, $topNumbers, $count);
+
             return false;
         }
 
@@ -291,7 +291,7 @@ class PredictionOrchestrator
         $remainingAICoupons = $aiCouponCount - $aiGeneratedCount;
         if ($remainingAICoupons > 0 && $remainingCount > 0) {
             try {
-                $sessionHash = $session->id . '_' . ($session->created_at?->timestamp ?? now()->timestamp);
+                $sessionHash = $session->id.'_'.($session->created_at?->timestamp ?? now()->timestamp);
                 $aiCombinations = $vertexAI->generateCoreCombinations(
                     $topNumbers,
                     min($remainingAICoupons, $remainingCount),
@@ -337,10 +337,7 @@ class PredictionOrchestrator
     /**
      * Generuje kupony CORE z top-20 ML (bez AI).
      *
-     * @param PredictionSession $session
-     * @param MLPredictionResult $mlResult
-     * @param array<int> $topNumbers
-     * @param int $count
+     * @param  array<int>  $topNumbers
      */
     private function generateMLCoupons(
         PredictionSession $session,
@@ -422,7 +419,7 @@ class PredictionOrchestrator
     /**
      * Tworzy pojedynczy kupon.
      *
-     * @param array<int> $numbers
+     * @param  array<int>  $numbers
      */
     private function createCoupon(
         PredictionSession $session,

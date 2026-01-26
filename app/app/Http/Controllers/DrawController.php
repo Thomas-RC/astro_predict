@@ -28,16 +28,16 @@ class DrawController extends Controller
             ->orderByDesc('time_slot');
 
         // Apply date filters
-        if (!empty($validated['from'])) {
+        if (! empty($validated['from'])) {
             $query->whereDate('draw_date', '>=', $validated['from']);
         }
 
-        if (!empty($validated['to'])) {
+        if (! empty($validated['to'])) {
             $query->whereDate('draw_date', '<=', $validated['to']);
         }
 
         // Apply time slot filter
-        if (!empty($validated['time_slot'])) {
+        if (! empty($validated['time_slot'])) {
             $query->where('time_slot', $validated['time_slot']);
         }
 

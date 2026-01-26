@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Models;
 
 use App\Models\Coupon;
-use App\Models\PredictionSession;
 use Carbon\Carbon;
-use Tests\TestCase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 /**
  * Unit tests for Coupon model

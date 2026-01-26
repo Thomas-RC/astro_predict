@@ -8,8 +8,8 @@ use App\Models\User;
 use App\Models\VertexAiConfig;
 use App\Services\NumerologyService;
 use Carbon\Carbon;
-use Tests\TestCase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 /**
  * Unit tests for User model
@@ -78,7 +78,7 @@ class UserTest extends TestCase
         $birthDate = Carbon::parse('1990-05-15');
         $user = new User(['birth_date' => $birthDate]);
 
-        $service = new NumerologyService();
+        $service = new NumerologyService;
         $expected = $service->getZodiacSign($birthDate);
 
         $this->assertEquals($expected, $user->zodiac_sign);
@@ -90,7 +90,7 @@ class UserTest extends TestCase
         $birthDate = Carbon::parse('1990-05-15');
         $user = new User(['birth_date' => $birthDate]);
 
-        $service = new NumerologyService();
+        $service = new NumerologyService;
         $expected = $service->calculateLifePathNumber($birthDate);
 
         $this->assertEquals($expected, $user->life_path_number);
@@ -103,7 +103,7 @@ class UserTest extends TestCase
     #[Test]
     public function it_returns_true_when_vertex_ai_is_configured(): void
     {
-        $user = new User();
+        $user = new User;
         $user->setRelation('vertexAiConfig', new VertexAiConfig([
             'enabled' => true,
             'service_account_key_encrypted' => 'encrypted_key',
@@ -115,7 +115,7 @@ class UserTest extends TestCase
     #[Test]
     public function it_returns_false_when_vertex_ai_is_not_configured(): void
     {
-        $user = new User();
+        $user = new User;
         $user->setRelation('vertexAiConfig', null);
 
         $this->assertFalse($user->hasVertexAiConfigured());

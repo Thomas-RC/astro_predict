@@ -6,8 +6,8 @@ namespace Tests\Unit\Services;
 
 use App\Services\NumerologyService;
 use Carbon\Carbon;
-use Tests\TestCase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
 
 /**
  * Unit tests for NumerologyService
@@ -27,7 +27,7 @@ class NumerologyServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new NumerologyService();
+        $this->service = new NumerologyService;
     }
 
     #[Test]
