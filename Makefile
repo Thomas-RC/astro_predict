@@ -1,4 +1,4 @@
-.PHONY: help install up down build logs shell migrate fresh test test-unit test-unit-coverage test-unit-filter test-feature test-all lint dev landing npm-install npm-build cache-clear \
+.PHONY: help install up down build logs shell migrate fresh test test-unit test-unit-coverage test-unit-filter test-feature test-all test-e2e test-e2e-headed test-e2e-debug test-e2e-report lint dev landing npm-install npm-build cache-clear \
         ml-build ml-train ml-train-db ml-train-gpu ml-download-data ml-shell ml-logs
 
 # Default target
@@ -24,6 +24,12 @@ help:
 	@echo "  make test-unit-filter TEST=NameTest - Run specific unit test class"
 	@echo "  make test-feature          - Run feature tests only"
 	@echo "  make test-all              - Run all tests with detailed output"
+	@echo ""
+	@echo "E2E Test commands (Playwright):"
+	@echo "  make test-e2e              - Run E2E tests (headless)"
+	@echo "  make test-e2e-headed       - Run E2E tests (headed mode - see browser)"
+	@echo "  make test-e2e-debug        - Run E2E tests (debug mode - step by step)"
+	@echo "  make test-e2e-report       - Open Playwright HTML report"
 	@echo ""
 	@echo "ML commands:"
 	@echo "  make ml-build       - Rebuild ML service container"
@@ -133,6 +139,30 @@ cache-clear:
 	docker compose exec php php artisan route:clear
 	docker compose exec php php artisan view:clear
 	@echo "Cache cleared successfully!"
+
+# ============================================================
+# E2E Test commands (Playwright)
+# ============================================================
+
+# Run E2E tests (headless)
+test-e2e:
+	@echo "Running E2E Tests (Playwright)..."
+	docker compose exec php bash -c "cd /var/www/html && npx playwright test"
+
+# Run E2E tests (headed mode - see browser)
+test-e2e-headed:
+	@echo "Running E2E Tests (headed mode)..."
+	docker compose exec php bash -c "cd /var/www/html && npx playwright test --headed"
+
+# Run E2E tests (debug mode - step by step)
+test-e2e-debug:
+	@echo "Running E2E Tests (debug mode)..."
+	docker compose exec php bash -c "cd /var/www/html && npx playwright test --debug"
+
+# Open Playwright HTML report
+test-e2e-report:
+	@echo "Opening Playwright HTML report..."
+	docker compose exec php bash -c "cd /var/www/html && npx playwright show-report"
 
 # ============================================================
 # ML Service commands

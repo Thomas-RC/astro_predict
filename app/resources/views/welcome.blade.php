@@ -22,6 +22,7 @@
 
                     {{-- CTA Button --}}
                     <a href="{{ route('auth.google.redirect') }}"
+                       data-testid="google-login-btn"
                        class="inline-flex items-center px-8 py-4 bg-white hover:bg-gray-50 font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-1"
                        style="color: #654FBD;">
                         <svg class="w-6 h-6 mr-3" viewBox="0 0 24 24">
@@ -330,6 +331,7 @@
                 Dołącz do {{ $userCount > 0 ? number_format($userCount) : 'wielu' }}+ użytkowników już dziś
             </p>
             <a href="{{ route('auth.google.redirect') }}"
+               data-testid="google-login-btn"
                class="inline-flex items-center px-8 py-4 bg-white hover:bg-gray-100 font-semibold rounded-lg shadow-xl hover:shadow-2xl transition-all duration-200 transform hover:-translate-y-1"
                style="color: #654FBD;">
                 <svg class="w-6 h-6 mr-3" viewBox="0 0 24 24">

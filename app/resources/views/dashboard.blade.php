@@ -50,6 +50,8 @@
                     </label>
                     <textarea
                         id="dream-text"
+                        name="dream_text"
+                        data-testid="dream-text-input"
                         x-model="dreamText"
                         rows="4"
                         maxlength="500"
@@ -93,6 +95,8 @@
                         <input
                             type="number"
                             id="budget"
+                            name="budget"
+                            data-testid="budget-input"
                             x-model.number="budget"
                             :min="config.minBudget"
                             max="1000"
@@ -125,6 +129,8 @@
                         <input
                             type="date"
                             id="target-date"
+                            name="target_draw_date"
+                            data-testid="draw-date-input"
                             x-model="targetDate"
                             :min="config.today"
                             :max="config.maxDate"
@@ -149,8 +155,9 @@
                         </legend>
                         <div class="grid grid-cols-2 gap-4">
                             <label class="flex items-center p-4 border-2 rounded-xl cursor-pointer transition"
+                                   data-testid="time-slot-afternoon"
                                    :class="timeSlot === 'afternoon' ? 'border-amber-400 bg-gradient-to-r from-amber-50 to-amber-100' : 'border-gray-200 hover:border-gray-300'">
-                                <input type="radio" name="time_slot" value="afternoon" x-model="timeSlot" class="sr-only">
+                                <input type="radio" name="time_slot" value="afternoon" x-model="timeSlot" class="sr-only" data-testid="time-slot-afternoon-input">
                                 <div class="w-10 h-10 rounded-lg flex items-center justify-center mr-3"
                                      :class="timeSlot === 'afternoon' ? 'bg-gradient-to-br from-amber-400 to-amber-500' : 'bg-gray-100'">
                                     <svg class="w-5 h-5" :class="timeSlot === 'afternoon' ? 'text-white' : 'text-gray-400'" fill="currentColor" viewBox="0 0 20 20">
@@ -163,8 +170,9 @@
                                 </div>
                             </label>
                             <label class="flex items-center p-4 border-2 rounded-xl cursor-pointer transition"
+                                   data-testid="time-slot-evening"
                                    :class="timeSlot === 'evening' ? 'border-indigo-400 bg-gradient-to-r from-indigo-50 to-indigo-100' : 'border-gray-200 hover:border-gray-300'">
-                                <input type="radio" name="time_slot" value="evening" x-model="timeSlot" class="sr-only">
+                                <input type="radio" name="time_slot" value="evening" x-model="timeSlot" class="sr-only" data-testid="time-slot-evening-input">
                                 <div class="w-10 h-10 rounded-lg flex items-center justify-center mr-3"
                                      :class="timeSlot === 'evening' ? 'bg-gradient-to-br from-indigo-500 to-indigo-600' : 'bg-gray-100'">
                                     <svg class="w-5 h-5" :class="timeSlot === 'evening' ? 'text-white' : 'text-gray-400'" fill="currentColor" viewBox="0 0 20 20">
@@ -183,6 +191,7 @@
                 {{-- Submit Button --}}
                 <button
                     type="submit"
+                    data-testid="generate-btn"
                     :disabled="!isFormValid || loading"
                     class="w-full px-6 py-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-300 disabled:to-gray-300 disabled:cursor-not-allowed text-white font-bold text-lg rounded-xl shadow-lg hover:shadow-xl transition-all duration-200">
                     <span x-show="!loading" class="flex items-center justify-center">

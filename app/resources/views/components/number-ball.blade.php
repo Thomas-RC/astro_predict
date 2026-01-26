@@ -35,7 +35,10 @@
 @endphp
 
 <div
-    class="relative inline-flex items-center justify-center rounded-full border-2 font-semibold {{ $sizeClass }} {{ $statusClass }} transition-all duration-200"
+    class="number-ball relative inline-flex items-center justify-center rounded-full border-2 font-semibold {{ $sizeClass }} {{ $statusClass }} transition-all duration-200"
+    data-testid="number-ball"
+    data-number="{{ $validNumber }}"
+    data-status="{{ $status }}"
     role="img"
     aria-label="Liczba {{ $validNumber ?? 'nieznana' }}{{ $status === 'hit' ? ', trafiona' : ($status === 'lost' ? ', nietrafiona' : '') }}"
 >

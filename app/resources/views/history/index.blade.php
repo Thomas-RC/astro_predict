@@ -65,7 +65,10 @@
 
             <template x-for="session in sessions" :key="session.id">
                 {{-- Session Card --}}
-                <article class="bg-white rounded-xl shadow-md p-5 md:p-6 hover:shadow-lg transition-shadow duration-200">
+                <article class="bg-white rounded-xl shadow-md p-5 md:p-6 hover:shadow-lg transition-shadow duration-200"
+                         data-testid="session-card"
+                         :data-session-id="session.id"
+                         :data-status="session.status">
                     {{-- Header: Date & Status Badge --}}
                     <div class="flex items-start justify-between mb-4">
                         <div>

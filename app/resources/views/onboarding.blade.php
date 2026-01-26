@@ -41,6 +41,7 @@
                     type="date"
                     id="birth_date"
                     name="birth_date"
+                    data-testid="birth-date-input"
                     x-model="formData.birth_date"
                     :min="minDate"
                     :max="maxDate"
@@ -83,6 +84,7 @@
             {{-- Submit Button --}}
             <button
                 type="submit"
+                data-testid="onboarding-submit"
                 :disabled="isSubmitting || !formData.birth_date"
                 :class="{
                     'bg-gray-300 cursor-not-allowed': isSubmitting || !formData.birth_date,

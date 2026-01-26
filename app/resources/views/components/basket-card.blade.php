@@ -51,6 +51,8 @@
 <div
     x-data="{ expanded: false }"
     class="bg-white rounded-xl shadow-md border {{ $config['borderClass'] }} overflow-hidden transition-shadow duration-200 hover:shadow-lg {{ $class }}"
+    data-testid="basket-card"
+    data-strategy="{{ strtolower($strategy) }}"
     role="article"
     aria-labelledby="basket-{{ strtolower($strategy) }}-title"
 >

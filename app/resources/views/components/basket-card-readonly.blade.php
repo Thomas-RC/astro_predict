@@ -46,7 +46,9 @@ $statusConfig = [
 $explanation = $coupons->isNotEmpty() ? $coupons->first()->explanation : null;
 @endphp
 
-<div class="bg-white rounded-lg shadow-md border-l-4 {{ $config['borderClass'] }} overflow-hidden">
+<div class="bg-white rounded-lg shadow-md border-l-4 {{ $config['borderClass'] }} overflow-hidden"
+     data-testid="basket-card-readonly"
+     data-strategy="{{ $strategy }}">
     {{-- Header --}}
     <div class="p-6 {{ $config['bgClass'] }}">
         <div class="flex items-center justify-between">

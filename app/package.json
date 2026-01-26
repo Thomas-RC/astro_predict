@@ -7,12 +7,14 @@
         "dev": "vite"
     },
     "dependencies": {
-        "alpinejs": "^3.14.1",
         "@alpinejs/collapse": "^3.14.1",
-        "@alpinejs/persist": "^3.14.1"
+        "@alpinejs/persist": "^3.14.1",
+        "alpinejs": "^3.14.1"
     },
     "devDependencies": {
+        "@playwright/test": "^1.58.0",
         "@tailwindcss/vite": "^4.0.0",
+        "@types/node": "^25.0.10",
         "axios": "^1.11.0",
         "concurrently": "^9.0.1",
         "laravel-vite-plugin": "^2.0.0",
