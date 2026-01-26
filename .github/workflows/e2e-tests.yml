@@ -3,8 +3,6 @@ name: E2E Tests
 on:
   push:
     branches: [ master, main, develop ]
-  pull_request:
-    branches: [ master, main, develop ]
 
 jobs:
   test:
@@ -21,19 +19,38 @@ jobs:
           - 3306:3306
         options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
 
+    env:
+      APP_ENV: testing
+      APP_URL: http://127.0.0.1:8000
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: testing
+      DB_USERNAME: root
+      DB_PASSWORD: password
+      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+      GOOGLE_REDIRECT_URI: http://127.0.0.1:8000/auth/google/callback
+      ML_SERVICE_URL: ${{ secrets.ML_SERVICE_URL }}
+      ML_SERVICE_TIMEOUT: 5000
+      GOOGLE_CLOUD_PROJECT: ${{ secrets.GOOGLE_CLOUD_PROJECT }}
+      VERTEX_AI_LOCATION: us-central1
+      VERTEX_AI_MODEL: gemini-1.5-flash
+      INTERNAL_API_SECRET: ${{ secrets.INTERNAL_API_SECRET }}
+
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
 
     - name: Setup PHP
       uses: shivammathur/setup-php@v2
       with:
         php-version: '8.2'
-        extensions: mbstring, pdo, pdo_mysql
+        extensions: mbstring, pdo_mysql
         coverage: none
 
     - name: Setup Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v6
       with:
         node-version: '20'
         cache: 'npm'
@@ -59,13 +76,6 @@ jobs:
 
     - name: Run migrations
       working-directory: ./app
-      env:
-        DB_CONNECTION: mysql
-        DB_HOST: 127.0.0.1
-        DB_PORT: 3306
-        DB_DATABASE: testing
-        DB_USERNAME: root
-        DB_PASSWORD: password
       run: php artisan migrate --force
 
     - name: Install Playwright Browsers
@@ -74,13 +84,6 @@ jobs:
 
     - name: Start Laravel server
       working-directory: ./app
-      env:
-        DB_CONNECTION: mysql
-        DB_HOST: 127.0.0.1
-        DB_PORT: 3306
-        DB_DATABASE: testing
-        DB_USERNAME: root
-        DB_PASSWORD: password
       run: |
         php artisan serve --host=127.0.0.1 --port=8000 &
         sleep 5
@@ -88,17 +91,10 @@ jobs:
 
     - name: Run Playwright tests
       working-directory: ./app
-      env:
-        DB_CONNECTION: mysql
-        DB_HOST: 127.0.0.1
-        DB_PORT: 3306
-        DB_DATABASE: testing
-        DB_USERNAME: root
-        DB_PASSWORD: password
       run: npx playwright test
 
     - name: Upload Playwright Report
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v6
       if: always()
       with:
         name: playwright-report
@@ -106,7 +102,7 @@ jobs:
         retention-days: 30
 
     - name: Upload Test Results
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v6
       if: failure()
       with:
         name: test-results
