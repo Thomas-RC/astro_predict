@@ -73,10 +73,6 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
-      - name: Run migrations
-        working-directory: ./app
-        run: php artisan migrate --force
-
       - name: Clear config cache
         working-directory: ./app
         run: php artisan config:clear --ansi
