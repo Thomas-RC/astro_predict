@@ -1,4 +1,4 @@
-.PHONY: help install up down build logs shell migrate fresh test lint dev landing npm-install npm-build cache-clear \
+.PHONY: help install up down build logs shell migrate fresh test test-unit test-unit-coverage test-unit-filter test-feature test-all lint dev landing npm-install npm-build cache-clear \
         ml-build ml-train ml-train-db ml-train-gpu ml-download-data ml-shell ml-logs
 
 # Default target
@@ -14,9 +14,16 @@ help:
 	@echo "  make shell      - Open shell in PHP container"
 	@echo "  make migrate    - Run database migrations"
 	@echo "  make fresh      - Fresh migration with seeders"
-	@echo "  make test       - Run tests"
 	@echo "  make lint       - Run code linting"
 	@echo "  make cache-clear - Clear all Laravel caches"
+	@echo ""
+	@echo "Test commands:"
+	@echo "  make test                  - Run all tests"
+	@echo "  make test-unit             - Run unit tests only (86 tests)"
+	@echo "  make test-unit-coverage    - Run unit tests with coverage report (min 70%)"
+	@echo "  make test-unit-filter TEST=NameTest - Run specific unit test class"
+	@echo "  make test-feature          - Run feature tests only"
+	@echo "  make test-all              - Run all tests with detailed output"
 	@echo ""
 	@echo "ML commands:"
 	@echo "  make ml-build       - Rebuild ML service container"
@@ -76,9 +83,43 @@ migrate:
 fresh:
 	docker compose exec php php artisan migrate:fresh --seed
 
-# Run tests
+# ============================================================
+# Test commands
+# ============================================================
+
+# Run all tests
 test:
 	docker compose exec php php artisan test
+
+# Run unit tests only (86 tests)
+test-unit:
+	@echo "Running Unit Tests (86 tests)..."
+	docker compose exec php php artisan test --testsuite=Unit
+
+# Run unit tests with coverage (requires Xdebug)
+test-unit-coverage:
+	@echo "Running Unit Tests with Coverage (min 70%)..."
+	docker compose exec php php artisan test --testsuite=Unit --coverage --min=70
+
+# Run specific test class (usage: make test-unit-filter TEST=NumerologyServiceTest)
+test-unit-filter:
+	@if [ -z "$(TEST)" ]; then \
+		echo "Error: TEST parameter required"; \
+		echo "Usage: make test-unit-filter TEST=NumerologyServiceTest"; \
+		exit 1; \
+	fi
+	@echo "Running test: $(TEST)..."
+	docker compose exec php php artisan test --filter=$(TEST)
+
+# Run feature tests only
+test-feature:
+	@echo "Running Feature Tests..."
+	docker compose exec php php artisan test --testsuite=Feature
+
+# Run all tests with detailed output
+test-all:
+	@echo "Running All Tests (verbose)..."
+	docker compose exec php php artisan test --verbose
 
 # Run linting
 lint:
