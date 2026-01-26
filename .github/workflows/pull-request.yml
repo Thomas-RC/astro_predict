@@ -67,6 +67,16 @@ jobs:
         working-directory: ./app
         run: composer install --prefer-dist --no-interaction --no-progress
 
+      - name: Copy .env
+        working-directory: ./app
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Run migrations
+        working-directory: ./app
+        run: php artisan migrate --force
+
       - name: Clear config cache
         working-directory: ./app
         run: php artisan config:clear --ansi
