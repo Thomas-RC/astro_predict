@@ -4,10 +4,10 @@
  */
 export default (existingConfig) => ({
     // Form Data
-    projectId: existingConfig?.project_id || '',
-    serviceAccountKey: '',
-    region: existingConfig?.region || 'europe-west1',
-    modelId: existingConfig?.model_id || 'gemini-2.0-flash',
+    projectId: existingConfig?.project_id || "",
+    serviceAccountKey: "",
+    region: existingConfig?.region || "europe-west1",
+    modelId: existingConfig?.model_id || "gemini-2.0-flash",
     enabled: existingConfig?.enabled ?? true,
 
     // UI State
@@ -30,7 +30,8 @@ export default (existingConfig) => ({
         if (!this.projectId.trim()) return false;
 
         // Service Account Key is required only for new configs
-        if (!this.hasExistingConfig && !this.serviceAccountKey.trim()) return false;
+        if (!this.hasExistingConfig && !this.serviceAccountKey.trim())
+            return false;
 
         // Region is always required
         if (!this.region) return false;
@@ -51,15 +52,17 @@ export default (existingConfig) => ({
         this.testResult = null;
 
         try {
-            const response = await fetch('/api/settings/vertex-ai/test', {
-                method: 'POST',
+            const response = await fetch("/api/settings/vertex-ai/test", {
+                method: "POST",
                 headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                    "Content-Type": "application/json",
+                    Accept: "application/json",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "X-CSRF-TOKEN":
+                        document.querySelector('meta[name="csrf-token"]')
+                            ?.content || "",
                 },
-                credentials: 'same-origin',
+                credentials: "same-origin",
                 body: JSON.stringify({
                     project_id: this.projectId.trim(),
                     service_account_key: this.serviceAccountKey.trim() || null,
@@ -76,23 +79,22 @@ export default (existingConfig) => ({
             };
 
             if (data.success) {
-                this.$dispatch('toast', {
-                    type: 'success',
-                    message: 'Połączenie działa poprawnie!',
+                this.$dispatch("toast", {
+                    type: "success",
+                    message: "Połączenie działa poprawnie!",
                 });
             }
-
         } catch (error) {
-            console.error('Error testing connection:', error);
+            console.error("Error testing connection:", error);
 
             this.testResult = {
                 success: false,
-                message: 'Błąd podczas testowania połączenia.',
+                message: "Błąd podczas testowania połączenia.",
             };
 
-            this.$dispatch('toast', {
-                type: 'error',
-                message: 'Nie udało się przetestować połączenia.',
+            this.$dispatch("toast", {
+                type: "error",
+                message: "Nie udało się przetestować połączenia.",
             });
         } finally {
             this.testing = false;
@@ -121,15 +123,17 @@ export default (existingConfig) => ({
                 payload.service_account_key = this.serviceAccountKey.trim();
             }
 
-            const response = await fetch('/settings/vertex-ai', {
-                method: 'PUT',
+            const response = await fetch("/settings/vertex-ai", {
+                method: "PUT",
                 headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                    "Content-Type": "application/json",
+                    Accept: "application/json",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "X-CSRF-TOKEN":
+                        document.querySelector('meta[name="csrf-token"]')
+                            ?.content || "",
                 },
-                credentials: 'same-origin',
+                credentials: "same-origin",
                 body: JSON.stringify(payload),
             });
 
@@ -139,32 +143,33 @@ export default (existingConfig) => ({
                 // Handle validation errors (422)
                 if (response.status === 422 && data.errors) {
                     this.errors = data.errors;
-                    this.$dispatch('toast', {
-                        type: 'error',
-                        message: 'Popraw błędy w formularzu.',
+                    this.$dispatch("toast", {
+                        type: "error",
+                        message: "Popraw błędy w formularzu.",
                     });
                     return;
                 }
 
-                throw new Error(data.message || `HTTP error! status: ${response.status}`);
+                throw new Error(
+                    data.message || `HTTP error! status: ${response.status}`,
+                );
             }
 
             // Update state after successful save
             this.hasExistingConfig = true;
             this.hasKey = true;
-            this.serviceAccountKey = ''; // Clear key field after save
+            this.serviceAccountKey = ""; // Clear key field after save
 
-            this.$dispatch('toast', {
-                type: 'success',
-                message: 'Ustawienia zostały zapisane.',
+            this.$dispatch("toast", {
+                type: "success",
+                message: "Ustawienia zostały zapisane.",
             });
-
         } catch (error) {
-            console.error('Error saving settings:', error);
+            console.error("Error saving settings:", error);
 
-            this.$dispatch('toast', {
-                type: 'error',
-                message: error.message || 'Nie udało się zapisać ustawień.',
+            this.$dispatch("toast", {
+                type: "error",
+                message: error.message || "Nie udało się zapisać ustawień.",
             });
         } finally {
             this.saving = false;
@@ -180,45 +185,48 @@ export default (existingConfig) => ({
         this.deleting = true;
 
         try {
-            const response = await fetch('/settings/vertex-ai', {
-                method: 'DELETE',
+            const response = await fetch("/settings/vertex-ai", {
+                method: "DELETE",
                 headers: {
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                    Accept: "application/json",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "X-CSRF-TOKEN":
+                        document.querySelector('meta[name="csrf-token"]')
+                            ?.content || "",
                 },
-                credentials: 'same-origin',
+                credentials: "same-origin",
             });
 
             if (!response.ok) {
                 const data = await response.json().catch(() => ({}));
-                throw new Error(data.message || `HTTP error! status: ${response.status}`);
+                throw new Error(
+                    data.message || `HTTP error! status: ${response.status}`,
+                );
             }
 
             // Reset form state
             this.hasExistingConfig = false;
             this.hasKey = false;
-            this.projectId = '';
-            this.serviceAccountKey = '';
-            this.region = 'europe-west1';
-            this.modelId = 'gemini-2.0-flash';
+            this.projectId = "";
+            this.serviceAccountKey = "";
+            this.region = "europe-west1";
+            this.modelId = "gemini-2.0-flash";
             this.enabled = true;
             this.testResult = null;
 
             // Close modal
             this.showModal = false;
 
-            this.$dispatch('toast', {
-                type: 'success',
-                message: 'Konfiguracja została usunięta.',
+            this.$dispatch("toast", {
+                type: "success",
+                message: "Konfiguracja została usunięta.",
             });
-
         } catch (error) {
-            console.error('Error deleting config:', error);
+            console.error("Error deleting config:", error);
 
-            this.$dispatch('toast', {
-                type: 'error',
-                message: error.message || 'Nie udało się usunąć konfiguracji.',
+            this.$dispatch("toast", {
+                type: "error",
+                message: error.message || "Nie udało się usunąć konfiguracji.",
             });
         } finally {
             this.deleting = false;

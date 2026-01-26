@@ -7,8 +7,8 @@ export default (userData) => ({
     originalUser: userData,
 
     // Editable fields
-    name: userData.name || '',
-    birthDate: userData.birth_date || '',
+    name: userData.name || "",
+    birthDate: userData.birth_date || "",
 
     // UI State
     saving: false,
@@ -16,15 +16,17 @@ export default (userData) => ({
 
     // Delete account state
     showModal: false,
-    confirmationText: '',
+    confirmationText: "",
     deleting: false,
 
     /**
      * Computed: Check if form has unsaved changes
      */
     get hasChanges() {
-        return this.name !== (this.originalUser.name || '') ||
-               this.birthDate !== (this.originalUser.birth_date || '');
+        return (
+            this.name !== (this.originalUser.name || "") ||
+            this.birthDate !== (this.originalUser.birth_date || "")
+        );
     },
 
     /**
@@ -41,7 +43,10 @@ export default (userData) => ({
         let age = today.getFullYear() - birth.getFullYear();
         const monthDiff = today.getMonth() - birth.getMonth();
 
-        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+        if (
+            monthDiff < 0 ||
+            (monthDiff === 0 && today.getDate() < birth.getDate())
+        ) {
             age--;
         }
 
@@ -59,16 +64,18 @@ export default (userData) => ({
      * Computed: Check if form is valid for submission
      */
     get isValid() {
-        return this.name.trim().length > 0 &&
-               this.birthDate !== '' &&
-               this.isAtLeast18;
+        return (
+            this.name.trim().length > 0 &&
+            this.birthDate !== "" &&
+            this.isAtLeast18
+        );
     },
 
     /**
      * Computed: Check if delete confirmation is valid
      */
     get canDelete() {
-        return this.confirmationText.toUpperCase() === 'USUŃ';
+        return this.confirmationText.toUpperCase() === "USUŃ";
     },
 
     /**
@@ -81,15 +88,17 @@ export default (userData) => ({
         this.errors = {};
 
         try {
-            const response = await fetch('/api/user', {
-                method: 'PUT',
+            const response = await fetch("/api/user", {
+                method: "PUT",
                 headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                    "Content-Type": "application/json",
+                    Accept: "application/json",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "X-CSRF-TOKEN":
+                        document.querySelector('meta[name="csrf-token"]')
+                            ?.content || "",
                 },
-                credentials: 'same-origin',
+                credentials: "same-origin",
                 body: JSON.stringify({
                     name: this.name.trim(),
                     birth_date: this.birthDate,
@@ -102,14 +111,16 @@ export default (userData) => ({
                 // Handle validation errors (422)
                 if (response.status === 422 && data.errors) {
                     this.errors = data.errors;
-                    this.$dispatch('toast', {
-                        type: 'error',
-                        message: 'Popraw błędy w formularzu.',
+                    this.$dispatch("toast", {
+                        type: "error",
+                        message: "Popraw błędy w formularzu.",
                     });
                     return;
                 }
 
-                throw new Error(data.message || `HTTP error! status: ${response.status}`);
+                throw new Error(
+                    data.message || `HTTP error! status: ${response.status}`,
+                );
             }
 
             // Update original data after successful save
@@ -120,17 +131,18 @@ export default (userData) => ({
             };
 
             // Success toast
-            this.$dispatch('toast', {
-                type: 'success',
-                message: 'Profil został zaktualizowany.',
+            this.$dispatch("toast", {
+                type: "success",
+                message: "Profil został zaktualizowany.",
             });
-
         } catch (error) {
-            console.error('Error saving profile:', error);
+            console.error("Error saving profile:", error);
 
-            this.$dispatch('toast', {
-                type: 'error',
-                message: error.message || 'Nie udało się zapisać zmian. Spróbuj ponownie.',
+            this.$dispatch("toast", {
+                type: "error",
+                message:
+                    error.message ||
+                    "Nie udało się zapisać zmian. Spróbuj ponownie.",
             });
         } finally {
             this.saving = false;
@@ -146,25 +158,29 @@ export default (userData) => ({
         this.deleting = true;
 
         try {
-            const response = await fetch('/api/user', {
-                method: 'DELETE',
+            const response = await fetch("/api/user", {
+                method: "DELETE",
                 headers: {
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                    Accept: "application/json",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "X-CSRF-TOKEN":
+                        document.querySelector('meta[name="csrf-token"]')
+                            ?.content || "",
                 },
-                credentials: 'same-origin',
+                credentials: "same-origin",
             });
 
             if (!response.ok) {
                 const data = await response.json().catch(() => ({}));
-                throw new Error(data.message || `HTTP error! status: ${response.status}`);
+                throw new Error(
+                    data.message || `HTTP error! status: ${response.status}`,
+                );
             }
 
             // Success toast
-            this.$dispatch('toast', {
-                type: 'success',
-                message: 'Konto zostało usunięte.',
+            this.$dispatch("toast", {
+                type: "success",
+                message: "Konto zostało usunięte.",
             });
 
             // Close modal
@@ -172,15 +188,16 @@ export default (userData) => ({
 
             // Redirect after short delay
             setTimeout(() => {
-                window.location.href = '/';
+                window.location.href = "/";
             }, 1500);
-
         } catch (error) {
-            console.error('Error deleting account:', error);
+            console.error("Error deleting account:", error);
 
-            this.$dispatch('toast', {
-                type: 'error',
-                message: error.message || 'Nie udało się usunąć konta. Spróbuj ponownie.',
+            this.$dispatch("toast", {
+                type: "error",
+                message:
+                    error.message ||
+                    "Nie udało się usunąć konta. Spróbuj ponownie.",
             });
         } finally {
             this.deleting = false;
@@ -192,6 +209,6 @@ export default (userData) => ({
      */
     closeDeleteModal() {
         this.showModal = false;
-        this.confirmationText = '';
+        this.confirmationText = "";
     },
 });

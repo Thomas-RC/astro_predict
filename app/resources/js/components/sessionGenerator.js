@@ -1,18 +1,18 @@
-import Alpine from 'alpinejs';
+import Alpine from "alpinejs";
 
 /**
  * Main Alpine.js component for Dashboard Generator
  * Handles form state, validation, API communication, and result display
  */
-Alpine.data('sessionGenerator', (config) => ({
+Alpine.data("sessionGenerator", (config) => ({
     // Configuration injected from Blade
     config: config, // { minBudget, couponPrice, today, maxDate }
 
     // Form data (with persistence for drafts)
-    dreamText: Alpine.$persist('').as('draft_dream'),
-    budget: Alpine.$persist(7.50).as('draft_budget'),
-    targetDate: '',
-    timeSlot: 'evening',
+    dreamText: Alpine.$persist("").as("draft_dream"),
+    budget: Alpine.$persist(7.5).as("draft_budget"),
+    targetDate: "",
+    timeSlot: "evening",
 
     // UI state
     loading: false,
@@ -20,13 +20,13 @@ Alpine.data('sessionGenerator', (config) => ({
     error: null,
     loadingMessageIndex: 0,
     loadingMessages: [
-        'Analiza symboli snu...',
-        'Konsultacja z modelem ML...',
-        'Obliczanie prawdopodobieństw...',
-        'Przygotowywanie strategii CORE...',
-        'Identyfikacja zimnych liczb...',
-        'Obliczanie numerologii ASTRO...',
-        'Finalizacja kuponów...'
+        "Analiza symboli snu...",
+        "Konsultacja z modelem ML...",
+        "Obliczanie prawdopodobieństw...",
+        "Przygotowywanie strategii CORE...",
+        "Identyfikacja zimnych liczb...",
+        "Obliczanie numerologii ASTRO...",
+        "Finalizacja kuponów...",
     ],
 
     // Field-level errors
@@ -42,34 +42,37 @@ Alpine.data('sessionGenerator', (config) => ({
         if (!this.targetDate) {
             const tomorrow = new Date();
             tomorrow.setDate(tomorrow.getDate() + 1);
-            this.targetDate = tomorrow.toISOString().split('T')[0];
+            this.targetDate = tomorrow.toISOString().split("T")[0];
         }
 
         // Rotate loading messages every 800ms
         setInterval(() => {
             if (this.loading) {
-                this.loadingMessageIndex = (this.loadingMessageIndex + 1) % this.loadingMessages.length;
+                this.loadingMessageIndex =
+                    (this.loadingMessageIndex + 1) %
+                    this.loadingMessages.length;
             }
         }, 800);
 
         // Watch for field changes to validate
-        this.$watch('dreamText', (value) => {
+        this.$watch("dreamText", (value) => {
             if (value.length === 0) {
                 this.dreamTextError = null;
             } else if (value.length < 10) {
-                this.dreamTextError = 'Opis snu musi mieć minimum 10 znaków';
+                this.dreamTextError = "Opis snu musi mieć minimum 10 znaków";
             } else if (value.length > 500) {
-                this.dreamTextError = 'Opis snu może mieć maksymalnie 500 znaków';
+                this.dreamTextError =
+                    "Opis snu może mieć maksymalnie 500 znaków";
             } else {
                 this.dreamTextError = null;
             }
         });
 
-        this.$watch('budget', (value) => {
+        this.$watch("budget", (value) => {
             if (value < this.config.minBudget) {
                 this.budgetError = `Minimalny budżet to ${this.config.minBudget} PLN`;
             } else if (value > 1000) {
-                this.budgetError = 'Maksymalny budżet to 1000 PLN';
+                this.budgetError = "Maksymalny budżet to 1000 PLN";
             } else {
                 this.budgetError = null;
             }
@@ -108,7 +111,7 @@ Alpine.data('sessionGenerator', (config) => ({
         }
 
         // Time slot
-        if (!['afternoon', 'evening'].includes(this.timeSlot)) {
+        if (!["afternoon", "evening"].includes(this.timeSlot)) {
             return false;
         }
 
@@ -126,27 +129,32 @@ Alpine.data('sessionGenerator', (config) => ({
 
         // Smooth scroll to results placeholder
         this.$nextTick(() => {
-            const resultsEl = document.getElementById('results');
+            const resultsEl = document.getElementById("results");
             if (resultsEl) {
-                resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                resultsEl.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start",
+                });
             }
         });
 
         try {
-            const response = await fetch('/api/sessions', {
-                method: 'POST',
+            const response = await fetch("/api/sessions", {
+                method: "POST",
                 headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                    "Content-Type": "application/json",
+                    Accept: "application/json",
+                    "X-CSRF-TOKEN": document.querySelector(
+                        'meta[name="csrf-token"]',
+                    ).content,
                 },
-                credentials: 'same-origin',
+                credentials: "same-origin",
                 body: JSON.stringify({
                     dream_text: this.dreamText || null,
                     budget: this.budget,
                     target_draw_date: this.targetDate,
-                    target_time_slot: this.timeSlot
-                })
+                    target_time_slot: this.timeSlot,
+                }),
             });
 
             const data = await response.json();
@@ -157,12 +165,17 @@ Alpine.data('sessionGenerator', (config) => ({
                     // Validation errors
                     this.handleValidationErrors(data.errors);
                 } else if (response.status === 503) {
-                    throw new Error('Serwis tymczasowo niedostępny. Spróbuj ponownie za chwilę.');
+                    throw new Error(
+                        "Serwis tymczasowo niedostępny. Spróbuj ponownie za chwilę.",
+                    );
                 } else if (response.status === 429) {
-                    const retryAfter = response.headers.get('Retry-After') || 60;
-                    throw new Error(`Zbyt wiele żądań. Spróbuj ponownie za ${retryAfter} sekund.`);
+                    const retryAfter =
+                        response.headers.get("Retry-After") || 60;
+                    throw new Error(
+                        `Zbyt wiele żądań. Spróbuj ponownie za ${retryAfter} sekund.`,
+                    );
                 } else {
-                    throw new Error(data.message || 'Wystąpił błąd');
+                    throw new Error(data.message || "Wystąpił błąd");
                 }
                 return;
             }
@@ -171,28 +184,28 @@ Alpine.data('sessionGenerator', (config) => ({
             this.result = data.data;
 
             // Clear drafts on success
-            localStorage.removeItem('draft_dream');
-            localStorage.removeItem('draft_budget');
+            localStorage.removeItem("draft_dream");
+            localStorage.removeItem("draft_budget");
 
             // Success toast
-            this.$dispatch('toast', {
-                type: 'success',
-                message: 'Strategia wygenerowana pomyślnie! 🎉'
+            this.$dispatch("toast", {
+                type: "success",
+                message: "Strategia wygenerowana pomyślnie! 🎉",
             });
 
             // Warning if Gemini fallback
             if (!data.data.ai_available) {
-                this.$dispatch('toast', {
-                    type: 'warning',
-                    message: 'Interpretacja snu tymczasowo niedostępna. Używam analizy statystycznej.'
+                this.$dispatch("toast", {
+                    type: "warning",
+                    message:
+                        "Interpretacja snu tymczasowo niedostępna. Używam analizy statystycznej.",
                 });
             }
-
         } catch (e) {
             this.error = e.message;
-            this.$dispatch('toast', {
-                type: 'error',
-                message: this.error
+            this.$dispatch("toast", {
+                type: "error",
+                message: this.error,
             });
         } finally {
             this.loading = false;
@@ -209,30 +222,35 @@ Alpine.data('sessionGenerator', (config) => ({
         }
         // targetDate and timeSlot errors shown in toast
         if (errors.target_draw_date || errors.target_time_slot) {
-            const errorMsg = errors.target_draw_date?.[0] || errors.target_time_slot?.[0];
-            this.$dispatch('toast', {
-                type: 'error',
-                message: errorMsg
+            const errorMsg =
+                errors.target_draw_date?.[0] || errors.target_time_slot?.[0];
+            this.$dispatch("toast", {
+                type: "error",
+                message: errorMsg,
             });
         }
     },
 
     // Method: Reset form
     resetForm() {
-        if (confirm('Czy na pewno chcesz zresetować formularz i wygenerować nową strategię?')) {
-            this.dreamText = '';
-            this.budget = 7.50;
+        if (
+            confirm(
+                "Czy na pewno chcesz zresetować formularz i wygenerować nową strategię?",
+            )
+        ) {
+            this.dreamText = "";
+            this.budget = 7.5;
             const tomorrow = new Date();
             tomorrow.setDate(tomorrow.getDate() + 1);
-            this.targetDate = tomorrow.toISOString().split('T')[0];
-            this.timeSlot = 'evening';
+            this.targetDate = tomorrow.toISOString().split("T")[0];
+            this.timeSlot = "evening";
             this.result = null;
             this.error = null;
             this.dreamTextError = null;
             this.budgetError = null;
 
             // Scroll to top
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: "smooth" });
         }
-    }
+    },
 }));

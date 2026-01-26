@@ -1,10 +1,10 @@
-import Alpine from 'alpinejs';
+import Alpine from "alpinejs";
 
 /**
  * Session History Alpine.js Component
  * Manages the history view with pagination, session display, and deletion.
  */
-Alpine.data('sessionHistory', () => ({
+Alpine.data("sessionHistory", () => ({
     // Data state
     sessions: [],
     currentPage: 1,
@@ -31,12 +31,12 @@ Alpine.data('sessionHistory', () => ({
 
         try {
             const response = await fetch(`/api/sessions?page=${page}`, {
-                method: 'GET',
+                method: "GET",
                 headers: {
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
+                    Accept: "application/json",
+                    "X-Requested-With": "XMLHttpRequest",
                 },
-                credentials: 'same-origin',
+                credentials: "same-origin",
             });
 
             if (!response.ok) {
@@ -52,14 +52,15 @@ Alpine.data('sessionHistory', () => ({
                 this.sessions = [...this.sessions, ...(data.data || [])];
             }
 
-            this.currentPage = data.meta?.current_page || data.current_page || 1;
+            this.currentPage =
+                data.meta?.current_page || data.current_page || 1;
             this.lastPage = data.meta?.last_page || data.last_page || 1;
-
         } catch (error) {
-            console.error('Error fetching sessions:', error);
-            this.$dispatch('toast', {
-                type: 'error',
-                message: 'Nie udało się załadować historii sesji. Spróbuj ponownie.'
+            console.error("Error fetching sessions:", error);
+            this.$dispatch("toast", {
+                type: "error",
+                message:
+                    "Nie udało się załadować historii sesji. Spróbuj ponownie.",
             });
         } finally {
             this.loading = false;
@@ -102,37 +103,38 @@ Alpine.data('sessionHistory', () => ({
 
         // Optimistic UI update - remove from list immediately
         const originalSessions = [...this.sessions];
-        this.sessions = this.sessions.filter(s => s.id !== sessionId);
+        this.sessions = this.sessions.filter((s) => s.id !== sessionId);
 
         try {
             const response = await fetch(`/api/sessions/${sessionId}`, {
-                method: 'DELETE',
+                method: "DELETE",
                 headers: {
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                    Accept: "application/json",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "X-CSRF-TOKEN":
+                        document.querySelector('meta[name="csrf-token"]')
+                            ?.content || "",
                 },
-                credentials: 'same-origin',
+                credentials: "same-origin",
             });
 
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);
             }
 
-            this.$dispatch('toast', {
-                type: 'success',
-                message: 'Sesja została usunięta.'
+            this.$dispatch("toast", {
+                type: "success",
+                message: "Sesja została usunięta.",
             });
-
         } catch (error) {
-            console.error('Error deleting session:', error);
+            console.error("Error deleting session:", error);
 
             // Rollback on error
             this.sessions = originalSessions;
 
-            this.$dispatch('toast', {
-                type: 'error',
-                message: 'Nie udało się usunąć sesji. Spróbuj ponownie.'
+            this.$dispatch("toast", {
+                type: "error",
+                message: "Nie udało się usunąć sesji. Spróbuj ponownie.",
             });
         } finally {
             this.deleting = false;
@@ -144,15 +146,15 @@ Alpine.data('sessionHistory', () => ({
      * Format date for display
      */
     formatDate(dateString) {
-        if (!dateString) return '';
+        if (!dateString) return "";
 
         const date = new Date(dateString);
-        return date.toLocaleDateString('pl-PL', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
+        return date.toLocaleDateString("pl-PL", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
         });
     },
 
@@ -160,13 +162,13 @@ Alpine.data('sessionHistory', () => ({
      * Format target draw date
      */
     formatTargetDraw(targetDraw) {
-        if (!targetDraw) return 'Brak daty losowania';
+        if (!targetDraw) return "Brak daty losowania";
 
         const date = new Date(targetDraw);
-        return `Losowanie: ${date.toLocaleDateString('pl-PL', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric'
+        return `Losowanie: ${date.toLocaleDateString("pl-PL", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
         })}`;
     },
 
@@ -174,40 +176,44 @@ Alpine.data('sessionHistory', () => ({
      * Get status CSS classes
      */
     getStatusClasses(session) {
-        const status = session.status || 'pending';
+        const status = session.status || "pending";
 
         const classes = {
-            'pending': 'bg-yellow-100 text-yellow-800',
-            'verified': session.hit_summary?.total_hits > 0
-                ? 'bg-green-100 text-green-800'
-                : 'bg-gray-100 text-gray-800',
-            'expired': 'bg-gray-100 text-gray-500'
+            pending: "bg-yellow-100 text-yellow-800",
+            verified:
+                session.hit_summary?.total_hits > 0
+                    ? "bg-green-100 text-green-800"
+                    : "bg-gray-100 text-gray-800",
+            expired: "bg-gray-100 text-gray-500",
         };
 
-        return classes[status] || classes['pending'];
+        return classes[status] || classes["pending"];
     },
 
     /**
      * Get status label text
      */
     getStatusLabel(session) {
-        const status = session.status || 'pending';
+        const status = session.status || "pending";
 
         const labels = {
-            'pending': 'Oczekuje',
-            'verified': session.hit_summary?.total_hits > 0 ? 'Trafienia!' : 'Zweryfikowana',
-            'expired': 'Wygasła'
+            pending: "Oczekuje",
+            verified:
+                session.hit_summary?.total_hits > 0
+                    ? "Trafienia!"
+                    : "Zweryfikowana",
+            expired: "Wygasła",
         };
 
-        return labels[status] || 'Oczekuje';
+        return labels[status] || "Oczekuje";
     },
 
     /**
      * Get coupon count text with proper Polish grammar
      */
     getCouponCountText(count) {
-        if (!count || count === 0) return '0 kuponów';
-        if (count === 1) return '1 kupon';
+        if (!count || count === 0) return "0 kuponów";
+        if (count === 1) return "1 kupon";
         if (count >= 2 && count <= 4) return `${count} kupony`;
         return `${count} kuponów`;
     },
@@ -216,15 +222,15 @@ Alpine.data('sessionHistory', () => ({
      * Get hits text for verified sessions
      */
     getHitsText(hitSummary) {
-        if (!hitSummary) return 'Brak danych';
+        if (!hitSummary) return "Brak danych";
 
         const total = hitSummary.total_hits || 0;
 
-        if (total === 0) return 'Brak trafień';
-        if (total === 1) return '1 trafienie';
+        if (total === 0) return "Brak trafień";
+        if (total === 1) return "1 trafienie";
         if (total >= 2 && total <= 4) return `${total} trafienia`;
         return `${total} trafień`;
-    }
+    },
 }));
 
 export default {};
