@@ -1,5 +1,5 @@
 .PHONY: help install up down build logs shell migrate fresh test test-unit test-unit-coverage test-unit-filter test-feature test-all test-e2e test-e2e-headed test-e2e-debug test-e2e-report lint dev landing npm-install npm-build cache-clear \
-        ml-build ml-train ml-train-db ml-train-gpu ml-download-data ml-shell ml-logs
+        ml-build ml-train ml-train-db ml-train-gpu ml-download-data import-draws ml-shell ml-logs
 
 # Default target
 help:
@@ -34,6 +34,7 @@ help:
 	@echo "ML commands:"
 	@echo "  make ml-build       - Rebuild ML service container"
 	@echo "  make ml-download-data - Download historical lottery data"
+	@echo "  make import-draws   - Download and import lottery data to database"
 	@echo "  make ml-train       - Train model from file (CPU)"
 	@echo "  make ml-train-db    - Train model from database (CPU, recommended)"
 	@echo "  make ml-train-gpu   - Train model (GPU, requires NVIDIA Docker)"
@@ -178,6 +179,15 @@ ml-download-data:
 	curl -o ml-service/ml.txt http://mbnet.com.pl/ml.txt
 	@echo "Data saved to ml-service/ml.txt"
 	@wc -l ml-service/ml.txt
+
+# Download and import lottery data to database
+import-draws:
+	@echo "Downloading lottery data from mbnet.com.pl..."
+	curl -o ml-service/ml.txt http://mbnet.com.pl/ml.txt
+	@echo "Data downloaded: $$(wc -l < ml-service/ml.txt) lines"
+	@echo "Importing to database..."
+	docker compose exec php php artisan draws:import
+	@echo "Import complete!"
 
 # Train model from file (CPU)
 ml-train:
